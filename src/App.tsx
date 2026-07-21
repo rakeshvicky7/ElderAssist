@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 import HomePage from './pages/HomePage'
 import LoginPage from './pages/LoginPage'
@@ -42,11 +42,31 @@ const familyPages = new Set([
 ])
 
 function App() {
-  const [page, setPage] =
+  const [page, setPageState] =
     useState('home')
 
   const [selectedTask, setSelectedTask] =
     useState<TaskRecord | null>(null)
+
+  // Push a history entry on every in-app navigation so the browser
+  // back button steps back through pages instead of exiting the site.
+  const navigate = useCallback((newPage: string) => {
+    window.history.pushState({ page: newPage }, '')
+    setPageState(newPage)
+  }, [])
+
+  useEffect(() => {
+    // Stamp the initial page into history state so the very first
+    // popstate event (back from page 2 → page 1) has a state to read.
+    window.history.replaceState({ page: 'home' }, '')
+
+    const handlePopState = (event: PopStateEvent) => {
+      setPageState(event.state?.page ?? 'home')
+    }
+
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
 
   const {
     user,
@@ -90,7 +110,7 @@ function App() {
     return (
       <DashboardPage
         key={`${accountKey}-dashboard`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -98,7 +118,7 @@ function App() {
   if (currentPage === 'login') {
     return (
       <LoginPage
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -106,7 +126,7 @@ function App() {
   if (currentPage === 'register') {
     return (
       <RegisterPage
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -114,7 +134,7 @@ function App() {
   if (currentPage !== 'home' && !user) {
     return (
       <HomePage
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -123,7 +143,7 @@ function App() {
     return (
       <DashboardPage
         key={`${accountKey}-dashboard`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -132,7 +152,7 @@ function App() {
     return (
       <PostTaskPage
         key={`${accountKey}-post-task`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -141,7 +161,7 @@ function App() {
     return (
       <AvailableTasksPage
         key={`${accountKey}-available-tasks`}
-        onNavigate={setPage}
+        onNavigate={navigate}
         setSelectedTask={setSelectedTask}
       />
     )
@@ -151,7 +171,7 @@ function App() {
     return (
       <AcceptedTasksPage
         key={`${accountKey}-accepted-tasks`}
-        onNavigate={setPage}
+        onNavigate={navigate}
         setSelectedTask={setSelectedTask}
       />
     )
@@ -161,7 +181,7 @@ function App() {
     return (
       <MyTasksPage
         key={`${accountKey}-my-tasks`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -170,7 +190,7 @@ function App() {
     return (
       <CompletedTasksPage
         key={`${accountKey}-completed-tasks`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -179,7 +199,7 @@ function App() {
     return (
       <NotificationsPage
         key={`${accountKey}-notifications`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -188,7 +208,7 @@ function App() {
     return (
       <ProfilePage
         key={`${accountKey}-profile`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -197,7 +217,7 @@ function App() {
     return (
       <EldersPage
         key={`${accountKey}-elders`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -206,7 +226,7 @@ function App() {
     return (
       <EmergencyPage
         key={`${accountKey}-emergency`}
-        onNavigate={setPage}
+        onNavigate={navigate}
       />
     )
   }
@@ -215,7 +235,7 @@ function App() {
     return (
       <TaskDetailsPage
         key={`${accountKey}-task-details`}
-        onNavigate={setPage}
+        onNavigate={navigate}
         task={selectedTask}
       />
     )
@@ -223,7 +243,7 @@ function App() {
 
   return (
     <HomePage
-      onNavigate={setPage}
+      onNavigate={navigate}
     />
   )
 }
