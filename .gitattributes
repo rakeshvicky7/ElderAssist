@@ -1,0 +1,26 @@
+# Normalise line endings: store LF in the repository, check out natively.
+# Without this, every file appears fully modified when the working tree
+# uses CRLF and the committed blobs use LF.
+* text=auto eol=lf
+
+# Explicit text types
+*.ts    text eol=lf
+*.tsx   text eol=lf
+*.js    text eol=lf
+*.json  text eol=lf
+*.css   text eol=lf
+*.html  text eol=lf
+*.md    text eol=lf
+*.sql   text eol=lf
+*.toml  text eol=lf
+*.svg   text eol=lf
+
+# Binary — never diff or normalise
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.ico   binary
+*.pdf   binary
+*.docx  binary
+*.xlsx  binary
+*.pptx  binary
