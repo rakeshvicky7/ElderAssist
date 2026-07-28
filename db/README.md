@@ -36,25 +36,31 @@ rather than a cosmetic one. Closing it requires making the bucket private,
 adding an upload policy restricting content types, and changing the client from
 `getPublicUrl()` to `createSignedUrl()`.
 
-## Demonstration accounts
+## Evaluation accounts
 
-`06_seed.sql` attaches its data to five accounts, which must be registered
-through the running application first — Supabase Auth hashes passwords and
-issues identities through its own service, so accounts cannot be created from
-SQL. Register these, then run the seed:
+`06_seed.sql` populates the two accounts below so the application can be used
+immediately, with no registration and no data entry.
 
-| Email | Password | Role | City |
-|---|---|---|---|
-| priya.sharma@elderassist.demo | `Demo@1234` | Family member | Bengaluru |
-| arjun.mehta@elderassist.demo | `Demo@1234` | Family member | Pune |
-| rahul.verma@elderassist.demo | `Demo@1234` | Helper | Bengaluru |
-| sneha.kulkarni@elderassist.demo | `Demo@1234` | Helper | Pune |
-| imran.qureshi@elderassist.demo | `Demo@1234` | Helper | Bengaluru |
+| Role | Email | Password |
+|---|---|---|
+| Family member | `rakesh@gmail.com` | `rakesh` |
+| Helper | `chethan@gmail.com` | `chethan` |
+
+Application: <https://elderassists.netlify.app>
+
+Both accounts must already exist before the seed runs — Supabase Auth hashes
+passwords and issues identities through its own service, so accounts cannot be
+created from SQL.
 
 To see the property that distinguishes this system — an action by one role
-becoming visible to the other — open a family member and a helper in two
-separate browser sessions (one ordinary window, one incognito). A single
-browser profile cannot hold both.
+becoming visible to the other — open the two accounts in separate browser
+sessions (one ordinary window, one incognito). A single browser profile cannot
+hold both.
+
+After seeding, the family member account holds 3 elder profiles, 10 requests
+(3 completed, 1 in progress, 6 open) and 6 notifications; the helper account
+sees the 6 open requests, 1 accepted request, 3 completed, and 1 active
+emergency alert.
 
 ## Known gaps recorded in these files
 

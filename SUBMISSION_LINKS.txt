@@ -1,0 +1,60 @@
+ElderAssist — DLMCSPSE01 Project: Software Engineering
+Task 1: Design and development of a web application
+Phase 3 — Finalisation
+
+Rakesh Ranjan Vejendla
+Matriculation Number: 9212631
+Tutor: Klus, Holger, Prof. Dr. rer. nat.
+
+
+GITHUB REPOSITORY (public)
+https://github.com/rakeshvicky7/ElderAssist
+
+
+LIVE APPLICATION
+https://elderassists.netlify.app
+
+
+TEST ACCOUNTS
+No registration is required. Both accounts are pre-populated with data.
+
+  Family member
+    Email     rakesh@gmail.com
+    Password  rakesh
+
+  Helper
+    Email     chethan@gmail.com
+    Password  chethan
+
+
+HOW TO SEE BOTH ROLES AT ONCE
+The behaviour that distinguishes this system is an action by one role becoming
+visible to the other, and that cannot be observed from a single session. Open
+the family member account in an ordinary browser window and the helper account
+in an incognito window. One browser profile cannot hold both sessions.
+
+Suggested walkthrough:
+  1. As the family member, post a new request (Post Task).
+  2. It appears on the helper's Available Tasks view without a refresh.
+  3. As the helper, accept it. It moves to Accepted Tasks.
+  4. As the family member, the request now shows as accepted, and a
+     notification has been written.
+  5. As the helper, mark it complete.
+
+
+INSTALLATION AND RUN INSTRUCTIONS
+  README.md   prerequisites, environment variables, npm scripts
+  db/README.md   database provisioning order and storage bucket setup
+  docker-compose.yml   containerised build and run
+
+
+REPOSITORY CONTENTS
+  src/                 application source (React 19, TypeScript 6)
+  db/                  schema, functions, trigger, 13 RLS policies, seed data
+  Dockerfile           multi-stage build, nginx with SPA fallback
+  docker-compose.yml   container configuration
+  netlify.toml         deployment configuration for the hosted version
+  README.md            project overview, status, known limitations
+
+
+Release tag for this submission: v1.0-final
