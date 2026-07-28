@@ -1,0 +1,33 @@
+# ElderAssist — container configuration
+#
+# Usage:
+#   1. Create a .env file in this directory (copy .env.example and fill it in)
+#   2. docker compose up --build
+#   3. Open http://localhost:8080
+#
+# WHAT THIS DOES AND DOES NOT RUN
+#
+# This compose file runs the ElderAssist frontend. The backend — PostgreSQL,
+# authentication, storage and realtime — is Supabase, a managed cloud service,
+# and is not containerised here. That is a property of the architecture, not an
+# omission: the application deliberately has no server of its own, and the
+# database it talks to is the same one the deployed application uses.
+#
+# To reconstruct the backend rather than connect to an existing one, apply the
+# files in db/ to a Supabase project in numbered order. See db/README.md.
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        # Vite inlines these at build time, so they are build arguments rather
+        # than runtime environment variables. Changing them requires a rebuild.
+        VITE_SUPABASE_URL: ${VITE_SUPABASE_URL}
+        VITE_SUPABASE_ANON_KEY: ${VITE_SUPABASE_ANON_KEY}
+    image: elderassist:1.0
+    container_name: elderassist-web
+    ports:
+      - "8080:80"
+    restart: unless-stopped
