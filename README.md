@@ -144,6 +144,40 @@ npm run preview  # serve the production build
 npm run lint     # static analysis
 ```
 
+### Run with Docker
+
+A `docker-compose.yml` and multi-stage `Dockerfile` are provided. The image
+builds the bundle with Node and serves it from nginx, with a catch-all fallback
+to `index.html` so that reloading on any path resolves correctly.
+
+```bash
+cp .env.example .env     # then fill in your Supabase URL and anon key
+docker compose up --build
+```
+
+The application is then available at <http://localhost:8080>. Verified working
+on Docker Desktop for Windows.
+
+Only the frontend is containerised. The backend — database, authentication,
+storage and realtime — is Supabase, a managed service, and the container
+connects to the same project the deployed application uses. This follows from
+the architecture rather than being an omission: the system has no server of its
+own. To provision the backend from scratch instead, apply the files in `db/`
+in numbered order; see [`db/README.md`](db/README.md).
+
+### Test accounts
+
+The application is pre-populated, so no registration is required.
+
+| Role | Email | Password |
+|---|---|---|
+| Family member | `rakesh@gmail.com` | `rakesh` |
+| Helper | `chethan@gmail.com` | `chethan` |
+
+Open the two in separate browser sessions — one ordinary window, one incognito.
+A single browser profile cannot hold both, and the behaviour that distinguishes
+this system is an action by one role becoming visible to the other.
+
 ### Evaluating the two roles
 
 Register two accounts — one family member, one helper — and open them in **two independent browser sessions** (one ordinary window, one incognito). A single browser profile cannot hold both. The properties that distinguish this system are those in which an action by one role becomes visible to the other, and they cannot be observed from one session.
