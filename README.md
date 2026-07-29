@@ -133,7 +133,7 @@ VITE_SUPABASE_ANON_KEY=your_supabase_anon_key
 
 The application validates both at startup and halts with an explicit diagnostic if either is missing, rather than failing at the first query.
 
-> **Note on the database schema.** This repository contains **no migrations**. The schema was created through ad-hoc statements during development, so a fresh Supabase project cannot be provisioned from the source alone. Bringing the schema under versioned migrations is the highest-priority item on the roadmap below.
+> **Note on the database schema.** The schema, functions, registration trigger, thirteen RLS policies and realtime publication are versioned under [`db/`](db/) and can be applied in numbered order to an empty Supabase project — see [`db/README.md`](db/README.md). During development these existed only in the Supabase console; bringing them under version control was part of the finalisation phase. What remains console-only is the storage bucket, authentication and project configuration, which the platform does not expose as files.
 
 ### Run
 
