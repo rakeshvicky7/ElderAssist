@@ -1,251 +1,210 @@
-import { useState, useEffect, useCallback } from 'react'
+import { Suspense, lazy } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 
-import HomePage from './pages/HomePage'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import DashboardPage from './pages/DashboardPage'
-import PostTaskPage from './pages/PostTaskPage'
-import AvailableTasksPage from './pages/AvailableTasksPage'
-import AcceptedTasksPage from './pages/AcceptedTasksPage'
-import ProfilePage from './pages/ProfilePage'
-import MyTasksPage from './pages/MyTasksPage'
-import NotificationsPage from './pages/NotificationsPage'
-import TaskDetailsPage from './pages/TaskDetailsPage'
-import CompletedTasksPage from './pages/CompletedTasksPage'
-import EldersPage from './pages/EldersPage'
-import EmergencyPage from './pages/EmergencyPage'
+import SiteLayout from './components/site/SiteLayout'
+import HomePage from './pages/site/HomePage'
+
+/* Everything except the landing page is split out of the initial bundle.
+   The marketing entry point is what most first visits load, and it should
+   not carry the charting library or the authenticated product with it. */
+const ServicesPage = lazy(() => import('./pages/site/ServicesPage'))
+const HowItWorksPage = lazy(() => import('./pages/site/HowItWorksPage'))
+const PricingPage = lazy(() => import('./pages/site/PricingPage'))
+const TrustPage = lazy(() => import('./pages/site/TrustPage'))
+const PartnersPage = lazy(() => import('./pages/site/PartnersPage'))
+const InvestorsPage = lazy(() => import('./pages/site/InvestorsPage'))
+const AboutPage = lazy(() => import('./pages/site/AboutPage'))
+const ContactPage = lazy(() => import('./pages/site/ContactPage'))
+const NotFoundPage = lazy(() => import('./pages/site/NotFoundPage'))
+
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/auth/RegisterPage'))
+
+const AppShell = lazy(() => import('./components/app/AppShell'))
+const DashboardPage = lazy(() => import('./pages/app/DashboardPage'))
+const NewRequestPage = lazy(() => import('./pages/app/NewRequestPage'))
+const RequestListPage = lazy(() => import('./pages/app/RequestListPage'))
+const RequestDetailPage = lazy(() => import('./pages/app/RequestDetailPage'))
+const EldersPage = lazy(() => import('./pages/app/EldersPage'))
+const EmergencyPage = lazy(() => import('./pages/app/EmergencyPage'))
+const NotificationsPage = lazy(() => import('./pages/app/NotificationsPage'))
+const WalletPage = lazy(() => import('./pages/app/WalletPage'))
+const ProfilePage = lazy(() => import('./pages/app/ProfilePage'))
 
 import { useAuth } from './context/useAuth'
-import type { TaskRecord } from './types/app'
+import type { UserRole } from './types/app'
 
-const helperPages = new Set([
-  'dashboard',
-  'available-tasks',
-  'accepted-tasks',
-  'notifications',
-  'profile',
-  'task-details',
-  'completed-tasks',
-  'emergency',
-])
-
-const familyPages = new Set([
-  'dashboard',
-  'post-task',
-  'my-tasks',
-  'notifications',
-  'profile',
-  'task-details',
-  'completed-tasks',
-  'elders',
-  'emergency',
-])
-
-function App() {
-  const [page, setPageState] =
-    useState('home')
-
-  const [selectedTask, setSelectedTask] =
-    useState<TaskRecord | null>(null)
-
-  // Push a history entry on every in-app navigation so the browser
-  // back button steps back through pages instead of exiting the site.
-  const navigate = useCallback((newPage: string) => {
-    window.history.pushState({ page: newPage }, '')
-    setPageState(newPage)
-  }, [])
-
-  useEffect(() => {
-    // Stamp the initial page into history state so the very first
-    // popstate event (back from page 2 → page 1) has a state to read.
-    window.history.replaceState({ page: 'home' }, '')
-
-    const handlePopState = (event: PopStateEvent) => {
-      setPageState(event.state?.page ?? 'home')
-    }
-
-    window.addEventListener('popstate', handlePopState)
-    return () => window.removeEventListener('popstate', handlePopState)
-  }, [])
-
-  const {
-    user,
-    loading,
-    role,
-  } = useAuth()
-
-  const allowedPages =
-    role === 'family_member'
-      ? familyPages
-      : helperPages
-
-  const currentPage =
-    user && role && !allowedPages.has(page)
-      ? 'dashboard'
-      : page
-
-  const accountKey =
-    user && role
-      ? `${user.id}-${role}`
-      : 'guest'
-
-  if (loading || (user && !role)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100">
-        <h1 className="text-3xl font-bold text-gray-900">
-          Preparing your account...
-        </h1>
-      </div>
-    )
-  }
-
-  if (
-    user
-    && (
-      currentPage === 'login'
-      || currentPage === 'register'
-      || currentPage === 'home'
-    )
-  ) {
-    return (
-      <DashboardPage
-        key={`${accountKey}-dashboard`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'login') {
-    return (
-      <LoginPage
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'register') {
-    return (
-      <RegisterPage
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage !== 'home' && !user) {
-    return (
-      <HomePage
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'dashboard') {
-    return (
-      <DashboardPage
-        key={`${accountKey}-dashboard`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'post-task') {
-    return (
-      <PostTaskPage
-        key={`${accountKey}-post-task`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'available-tasks') {
-    return (
-      <AvailableTasksPage
-        key={`${accountKey}-available-tasks`}
-        onNavigate={navigate}
-        setSelectedTask={setSelectedTask}
-      />
-    )
-  }
-
-  if (currentPage === 'accepted-tasks') {
-    return (
-      <AcceptedTasksPage
-        key={`${accountKey}-accepted-tasks`}
-        onNavigate={navigate}
-        setSelectedTask={setSelectedTask}
-      />
-    )
-  }
-
-  if (currentPage === 'my-tasks') {
-    return (
-      <MyTasksPage
-        key={`${accountKey}-my-tasks`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'completed-tasks') {
-    return (
-      <CompletedTasksPage
-        key={`${accountKey}-completed-tasks`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'notifications') {
-    return (
-      <NotificationsPage
-        key={`${accountKey}-notifications`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'profile') {
-    return (
-      <ProfilePage
-        key={`${accountKey}-profile`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'elders') {
-    return (
-      <EldersPage
-        key={`${accountKey}-elders`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'emergency') {
-    return (
-      <EmergencyPage
-        key={`${accountKey}-emergency`}
-        onNavigate={navigate}
-      />
-    )
-  }
-
-  if (currentPage === 'task-details') {
-    return (
-      <TaskDetailsPage
-        key={`${accountKey}-task-details`}
-        onNavigate={navigate}
-        task={selectedTask}
-      />
-    )
-  }
-
+function Splash({ message }: { message: string }) {
   return (
-    <HomePage
-      onNavigate={navigate}
-    />
+    <div className="grid min-h-screen place-items-center bg-cream px-6 text-center">
+      <div>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-teal-700">
+          <svg viewBox="0 0 64 64" className="h-14 w-14" aria-hidden>
+            <path
+              d="M32 50.5S15.5 41.2 15.5 30.1c0-5.4 4.1-9.4 9.2-9.4 3.4 0 6 1.8 7.3 4.1 1.3-2.3 3.9-4.1 7.3-4.1 5.1 0 9.2 4 9.2 9.4C48.5 41.2 32 50.5 32 50.5Z"
+              fill="#E8853A"
+            />
+          </svg>
+        </span>
+        <p className="mt-5 font-display text-[1.4rem] text-ink">{message}</p>
+      </div>
+    </div>
   )
 }
 
-export default App
+/** Gate for everything under /app. */
+function Protected({
+  children,
+  allow,
+}: {
+  children: React.ReactNode
+  allow?: UserRole
+}) {
+  const { user, loading, role } = useAuth()
+
+  if (loading || (user && !role)) {
+    return <Splash message="Preparing your account…" />
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />
+  }
+  if (allow && role !== allow) {
+    return <Navigate to="/app" replace />
+  }
+  return <>{children}</>
+}
+
+/** Keeps a signed-in user out of the login and register screens. */
+function GuestOnly({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth()
+  if (loading) return <Splash message="One moment…" />
+  if (user) return <Navigate to="/app" replace />
+  return <>{children}</>
+}
+
+export default function App() {
+  return (
+    <Suspense fallback={<Splash message="Loading…" />}>
+      <Routes>
+      {/* ------------------------------ marketing ------------------------- */}
+      <Route element={<SiteLayout />}>
+        <Route index element={<HomePage />} />
+        <Route path="services" element={<ServicesPage />} />
+        <Route path="how-it-works" element={<HowItWorksPage />} />
+        <Route path="pricing" element={<PricingPage />} />
+        <Route path="trust" element={<TrustPage />} />
+        <Route path="partners" element={<PartnersPage />} />
+        <Route path="investors" element={<InvestorsPage />} />
+        <Route path="about" element={<AboutPage />} />
+        <Route path="contact" element={<ContactPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+
+      {/* --------------------------------- auth --------------------------- */}
+      <Route
+        path="/login"
+        element={
+          <GuestOnly>
+            <LoginPage />
+          </GuestOnly>
+        }
+      />
+      <Route
+        path="/register"
+        element={
+          <GuestOnly>
+            <RegisterPage />
+          </GuestOnly>
+        }
+      />
+
+      {/* ------------------------------ product --------------------------- */}
+      <Route
+        path="/app"
+        element={
+          <Protected>
+            <AppShell />
+          </Protected>
+        }
+      >
+        <Route index element={<DashboardPage />} />
+
+        {/* family */}
+        <Route
+          path="requests/new"
+          element={
+            <Protected allow="family_member">
+              <NewRequestPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="requests"
+          element={
+            <Protected allow="family_member">
+              <RequestListPage mode="family" />
+            </Protected>
+          }
+        />
+        <Route
+          path="elders"
+          element={
+            <Protected allow="family_member">
+              <EldersPage />
+            </Protected>
+          }
+        />
+        <Route
+          path="wallet"
+          element={
+            <Protected allow="family_member">
+              <WalletPage mode="family" />
+            </Protected>
+          }
+        />
+
+        {/* helper */}
+        <Route
+          path="available"
+          element={
+            <Protected allow="helper">
+              <RequestListPage mode="available" />
+            </Protected>
+          }
+        />
+        <Route
+          path="assigned"
+          element={
+            <Protected allow="helper">
+              <RequestListPage mode="assigned" />
+            </Protected>
+          }
+        />
+        <Route
+          path="completed"
+          element={
+            <Protected allow="helper">
+              <RequestListPage mode="completed" />
+            </Protected>
+          }
+        />
+        <Route
+          path="earnings"
+          element={
+            <Protected allow="helper">
+              <WalletPage mode="helper" />
+            </Protected>
+          }
+        />
+
+        {/* shared */}
+        <Route path="requests/:id" element={<RequestDetailPage />} />
+        <Route path="emergency" element={<EmergencyPage />} />
+        <Route path="notifications" element={<NotificationsPage />} />
+        <Route path="profile" element={<ProfilePage />} />
+        <Route path="*" element={<Navigate to="/app" replace />} />
+        </Route>
+      </Routes>
+    </Suspense>
+  )
+}

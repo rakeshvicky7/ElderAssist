@@ -21,8 +21,41 @@ Open the SQL editor and run each file in order:
 | 4 | `04_policies.sql` | Enables row-level security; 13 policies |
 | 5 | `05_realtime.sql` | Publishes `public.tasks` for change events |
 | 6 | `06_seed.sql` | Demonstration data — read its header first |
+| 7 | `07_platform_upgrade.sql` | The commercial platform: extra columns, `wallet_transactions`, wider realtime, rating trigger |
 
-Steps 1–5 are safe to re-run. Step 6 is not: it will duplicate rows.
+Steps 1–5 and 7 are safe to re-run. Step 6 is not: it will duplicate rows.
+
+## 07_platform_upgrade.sql
+
+This is the file that turns the dissertation schema into the platform schema. It
+is **idempotent and purely additive** — every statement is `if not exists`,
+`add column if not exists` or a `drop … / create …` pair — so it can be applied
+to a project already carrying data without dropping anything.
+
+What it does:
+
+- **`profiles`** — `avatar_url`, `bio`, `languages`, `verification_status`
+  (constrained to `unverified` / `pending` / `verified` / `suspended`), `rating`,
+  `completed_count`; plus a policy letting any authenticated user read the public
+  parts of a profile, so a family can see who accepted their request.
+- **`tasks`** — `scheduled_for`, `priority`, `elder_id`, `cancelled_at`,
+  `completion_note`, `completion_photo_url`, `final_amount`, `rating`, `review`,
+  `recurrence`; a status check constraint covering the full six-state lifecycle;
+  a priority check; and a rating range check.
+- **`elders`** — `photo_url`, `medications`, `mobility`, `languages`.
+- **`notifications`** — `kind`, `task_id`, and an index on `(user_id, read)`.
+- **`emergency_alerts`** — `resolved_at`, `resolved_by`, `notes`, `elder_id`.
+- **`wallet_transactions`** — new table and two owner-scoped RLS policies.
+- **Realtime** — adds `notifications` and `emergency_alerts` to the
+  `supabase_realtime` publication, which is what removes the prototype's
+  "you must refresh to see a new alert" limitation.
+- **`refresh_helper_stats()`** — an `after update` trigger on `tasks` that keeps
+  each partner's `rating` and `completed_count` accurate without an extra round
+  trip from the client.
+
+The application detects an un-migrated database and degrades rather than
+failing: the care wallet says the table is missing, and profile writes retry
+with only the original columns.
 
 ## Storage
 

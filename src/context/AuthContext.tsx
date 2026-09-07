@@ -120,7 +120,41 @@ function normalizeProfile(
       readString(value?.city)
       ?? fallback.city,
     role,
+    bio: readString(value?.bio),
+    languages: readString(value?.languages),
+    avatar_url: readString(value?.avatar_url),
+    verification_status:
+      (value?.verification_status as UserProfile['verification_status'])
+      ?? 'unverified',
+    rating:
+      typeof value?.rating === 'number'
+        ? value.rating
+        : value?.rating != null
+          ? Number(value.rating)
+          : null,
+    completed_count:
+      typeof value?.completed_count === 'number'
+        ? value.completed_count
+        : 0,
   }
+}
+
+/** Columns added by db/07_platform_upgrade.sql. Stripped from the payload
+ *  when the database has not been migrated, so an upsert cannot fail on a
+ *  column that does not exist. */
+const EXTENDED_COLUMNS = [
+  'bio',
+  'languages',
+  'avatar_url',
+  'verification_status',
+  'rating',
+  'completed_count',
+] as const
+
+function coreProfile(profile: UserProfile) {
+  const core: Record<string, unknown> = { ...profile }
+  EXTENDED_COLUMNS.forEach((column) => delete core[column])
+  return core
 }
 
 interface AuthProviderProps {
@@ -187,7 +221,7 @@ export function AuthProvider({
             error: profileError,
           } = await supabase
             .from('profiles')
-            .upsert([nextProfile], {
+            .upsert([coreProfile(nextProfile)], {
               onConflict: 'id',
             })
 
@@ -411,7 +445,7 @@ export function AuthProvider({
         error: profileError,
       } = await supabase
         .from('profiles')
-        .upsert([nextProfile], {
+        .upsert([coreProfile(nextProfile)], {
           onConflict: 'id',
         })
 
@@ -447,6 +481,8 @@ export function AuthProvider({
       phone,
       city,
       role,
+      bio,
+      languages,
     }: ProfileUpdateInput) => {
       if (!user) {
         return {
@@ -467,15 +503,40 @@ export function AuthProvider({
         city:
           city.trim() || null,
         role: nextRole,
+        bio: bio?.trim() || null,
+        languages: languages?.trim() || null,
       }
 
-      const {
+      const writePayload: Record<string, unknown> = {
+        id: nextProfile.id,
+        full_name: nextProfile.full_name,
+        phone: nextProfile.phone,
+        city: nextProfile.city,
+        role: nextProfile.role,
+        bio: nextProfile.bio,
+        languages: nextProfile.languages,
+      }
+
+      let {
         error: profileError,
       } = await supabase
         .from('profiles')
-        .upsert([nextProfile], {
+        .upsert([writePayload], {
           onConflict: 'id',
         })
+
+      // The bio/languages columns arrive with 07_platform_upgrade.sql.
+      // Against an un-migrated database, write the core columns instead
+      // of failing the whole save.
+      if (
+        profileError
+        && /column .* does not exist|schema cache/i.test(profileError.message)
+      ) {
+        const retry = await supabase
+          .from('profiles')
+          .upsert([coreProfile(nextProfile)], { onConflict: 'id' })
+        profileError = retry.error
+      }
 
       if (profileError) {
         return {

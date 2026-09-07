@@ -28,3 +28,9 @@ dist-ssr
 
 # Submission staging folder — not part of the repository
 _SUBMISSION/
+
+# Superseded prototype files, staged for manual deletion
+_to_delete/
+
+# Local build snapshot used for visual checks
+dist-preview.tgz

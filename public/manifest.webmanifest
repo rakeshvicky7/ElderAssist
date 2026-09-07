@@ -1,0 +1,10 @@
+{
+  "name": "ElderAssist — Care for parents in India",
+  "short_name": "ElderAssist",
+  "description": "Verified local Care Partners for elderly parents in India.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FBF8F3",
+  "theme_color": "#0F4C4A",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

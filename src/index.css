@@ -1,1 +1,183 @@
 @import "tailwindcss";
+
+/* ============================================================
+   ElderAssist Design System
+   ------------------------------------------------------------
+   Type scale is deliberately one step larger than a typical SaaS
+   product: a meaningful share of end users are 60+, and several
+   are reading on a phone held at arm's length. Base is 17px.
+   ============================================================ */
+
+@theme {
+  /* Brand — deep teal reads as clinical trust without the coldness
+     of the default SaaS blue; marigold is the warm Indian accent. */
+  --color-ink:        #0E1B1A;
+  --color-ink-soft:   #3D5250;
+  --color-ink-muted:  #6B7F7D;
+
+  --color-teal-50:    #EDF7F5;
+  --color-teal-100:   #D3ECE8;
+  --color-teal-200:   #A6D8D1;
+  --color-teal-300:   #6FBDB4;
+  --color-teal-400:   #3D9E94;
+  --color-teal-500:   #1E8079;
+  --color-teal-600:   #146560;
+  --color-teal-700:   #0F4C4A;
+  --color-teal-800:   #0B3735;
+  --color-teal-900:   #072523;
+
+  --color-marigold-50:  #FEF6EC;
+  --color-marigold-100: #FBE7CB;
+  --color-marigold-200: #F6CB93;
+  --color-marigold-300: #F0AC5B;
+  --color-marigold-400: #E8853A;
+  --color-marigold-500: #D26A21;
+  --color-marigold-600: #A9521A;
+
+  --color-cream:      #FBF8F3;
+  --color-cream-deep: #F4EFE6;
+  --color-sand:       #E8E0D3;
+
+  --color-rose-alert: #C0392B;
+  --color-rose-tint:  #FDF2F0;
+
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --radius-card: 18px;
+
+  --shadow-soft:  0 1px 2px rgba(14,27,26,.04), 0 8px 24px -12px rgba(14,27,26,.14);
+  --shadow-lift:  0 2px 4px rgba(14,27,26,.05), 0 18px 40px -18px rgba(14,27,26,.22);
+  --shadow-float: 0 4px 8px rgba(14,27,26,.06), 0 32px 64px -24px rgba(14,27,26,.28);
+}
+
+:root {
+  font-size: 17px;
+  color-scheme: light;
+  scroll-behavior: smooth;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.12;
+  letter-spacing: -0.02em;
+  font-variation-settings: "SOFT" 20, "WONK" 0, "opsz" 40;
+  text-wrap: balance;
+}
+
+p { text-wrap: pretty; }
+
+/* Focus ring — visible, never removed. Keyboard and switch-access
+   users are a real part of this audience. */
+:focus-visible {
+  outline: 3px solid var(--color-teal-400);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection { background: var(--color-marigold-200); color: var(--color-ink); }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--color-cream-deep); }
+::-webkit-scrollbar-thumb { background: var(--color-teal-200); border-radius: 99px; border: 3px solid var(--color-cream-deep); }
+::-webkit-scrollbar-thumb:hover { background: var(--color-teal-300); }
+
+/* ---------- Utility layer ---------- */
+
+@utility container-x {
+  width: 100%;
+  max-width: 1200px;
+  margin-inline: auto;
+  padding-inline: 1.25rem;
+}
+
+@utility text-balance-tight { text-wrap: balance; }
+
+/* Editorial eyebrow used above section headings */
+@utility eyebrow {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-teal-500);
+}
+
+@utility card-surface {
+  background: #fff;
+  border: 1px solid var(--color-sand);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-soft);
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes ea-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes ea-fade {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+@keyframes ea-pulse-ring {
+  0%   { box-shadow: 0 0 0 0 rgba(192,57,43,.45); }
+  70%  { box-shadow: 0 0 0 16px rgba(192,57,43,0); }
+  100% { box-shadow: 0 0 0 0 rgba(192,57,43,0); }
+}
+@keyframes ea-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+@keyframes ea-shimmer {
+  from { background-position: -200% 0; }
+  to   { background-position: 200% 0; }
+}
+
+.ea-rise { animation: ea-rise .7s cubic-bezier(.16,1,.3,1) both; }
+.ea-fade { animation: ea-fade .8s ease both; }
+.ea-pulse { animation: ea-pulse-ring 2s infinite; }
+.ea-marquee { animation: ea-marquee 38s linear infinite; }
+
+.ea-skeleton {
+  background: linear-gradient(90deg, var(--color-cream-deep) 25%, #fff 50%, var(--color-cream-deep) 75%);
+  background-size: 200% 100%;
+  animation: ea-shimmer 1.4s linear infinite;
+}
+
+/* Reveal-on-scroll, driven by IntersectionObserver in useReveal() */
+[data-reveal] {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity .75s cubic-bezier(.16,1,.3,1), transform .75s cubic-bezier(.16,1,.3,1);
+}
+[data-reveal].is-visible { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+  [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* Print — used when a family exports a care report */
+@media print {
+  .no-print { display: none !important; }
+  body { background: #fff; font-size: 12pt; }
+}
