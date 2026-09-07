@@ -34,3 +34,10 @@ _to_delete/
 
 # Local build snapshot used for visual checks
 dist-preview.tgz
+
+# Standalone demo build output (regenerate with npm run build:demo)
+dist-demo/
+elderassist-demo.html
+
+# Screenshots delivered into the chat, not part of the repository
+Claude outputs/

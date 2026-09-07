@@ -213,11 +213,38 @@ core columns rather than failing.
 ### Run
 
 ```bash
-npm run dev      # development server at http://localhost:5173
-npm run build    # type-check (tsc -b) then production bundle
-npm run preview  # serve the production build
-npm run lint     # static analysis
+npm run dev         # development server at http://localhost:5173
+npm run build       # type-check (tsc -b) then production bundle
+npm run preview     # serve the production build
+npm run lint        # static analysis
+npm run build:demo  # single-file interactive demo (see below)
 ```
+
+### The standalone demo
+
+`npm run build:demo` produces **`elderassist-demo.html`** — one self-contained
+file holding the entire product: marketing site, family app and Care Partner
+app, with all CSS and JavaScript inlined. It needs no server, no database and no
+environment variables. Open it directly, email it, or drop it on any static
+host.
+
+It works because `vite.demo.config.ts` swaps `src/lib/supabase.ts` for
+`src/preview/mockSupabase.ts` — an in-memory stand-in implementing the same
+query-builder, auth, storage and realtime surface, backed by the fixtures in
+`src/preview/fixtures.ts`. Writes really mutate that in-memory store, so
+accepting a request moves it, adding a parent creates one, and rating a visit
+changes the partner's average. Nothing survives a reload, which is the point.
+
+The demo uses `HashRouter` rather than `BrowserRouter`, because a single static
+file is served from a host that knows nothing about the app's routes. A small
+`DemoBar` — present only in this build — lets a reader switch between the
+marketing site, the family app and the partner app without inventing
+credentials. Any email and password will sign you in; an address containing
+"partner" lands on the Care Partner side.
+
+**None of this touches the real application.** `vite.config.ts`, `src/main.tsx`
+and every file under `src/pages` and `src/components` are shared and unmodified;
+the demo is additive.
 
 ### Run with Docker
 
