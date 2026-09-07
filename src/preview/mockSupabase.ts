@@ -22,7 +22,31 @@ import {
   WALLET,
 } from './fixtures'
 
-type Row = Record<string, any>
+type Cell = unknown
+type Row = Record<string, Cell>
+
+/** The shape AuthContext consumes; deliberately loose, like the real SDK. */
+interface MockSession {
+  access_token: string
+  token_type: string
+  expires_in: number
+  expires_at: number
+  refresh_token: string
+  user: {
+    id: string
+    aud: string
+    role: string
+    email: string
+    app_metadata: Row
+    user_metadata: Row
+    created_at: string
+  }
+}
+
+interface QueryResult {
+  data: Row | Row[] | null
+  error: { message: string } | null
+}
 
 const db: Record<string, Row[]> = {
   profiles: Object.values(PROFILES) as Row[],
@@ -69,9 +93,9 @@ function writeStoredUser(id: string | null) {
 
 let currentUserId: string | null = readStoredUser()
 
-const authListeners = new Set<(event: string, session: any) => void>()
+const authListeners = new Set<(event: string, session: MockSession | null) => void>()
 
-function makeSession(id: string | null) {
+function makeSession(id: string | null): MockSession | null {
   if (!id) return null
   const profile = db.profiles.find((row) => row.id === id) ?? PROFILES[FAMILY_ID]
   return {
@@ -113,47 +137,45 @@ interface Filter {
   value: unknown
 }
 
-class Query implements PromiseLike<{ data: any; error: any }> {
+class Query implements PromiseLike<QueryResult> {
+  private table: string
   private filters: Filter[] = []
   private orderBy: { column: string; ascending: boolean } | null = null
   private limitTo: number | null = null
   private single = false
   private mode: 'select' | 'insert' | 'update' | 'delete' | 'upsert' = 'select'
   private payload: Row[] = []
-  private returning = true
 
-  constructor(private table: string) {}
+  constructor(table: string) {
+    this.table = table
+  }
 
   select(_columns?: string) {
-    if (this.mode === 'select') this.mode = 'select'
-    this.returning = true
+    void _columns
     return this
   }
 
   insert(rows: Row[]) {
     this.mode = 'insert'
     this.payload = rows
-    this.returning = false
     return this
   }
 
   upsert(rows: Row[], _options?: unknown) {
+    void _options
     this.mode = 'upsert'
     this.payload = rows
-    this.returning = false
     return this
   }
 
   update(patch: Row) {
     this.mode = 'update'
     this.payload = [patch]
-    this.returning = false
     return this
   }
 
   delete() {
     this.mode = 'delete'
-    this.returning = false
     return this
   }
 
@@ -238,7 +260,7 @@ class Query implements PromiseLike<{ data: any; error: any }> {
         const cmp =
           typeof left === 'string' && typeof right === 'string'
             ? left.localeCompare(right)
-            : Number(left) - Number(right)
+            : Number(left ?? 0) - Number(right ?? 0)
         return ascending ? cmp : -cmp
       })
     }
@@ -247,14 +269,14 @@ class Query implements PromiseLike<{ data: any; error: any }> {
     return rows.map((row) => ({ ...row }))
   }
 
-  then<TResult1 = { data: any; error: any }, TResult2 = never>(
+  then<TResult1 = QueryResult, TResult2 = never>(
     onfulfilled?:
-      | ((value: { data: any; error: any }) => TResult1 | PromiseLike<TResult1>)
+      | ((value: QueryResult) => TResult1 | PromiseLike<TResult1>)
       | null,
     onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null
   ): PromiseLike<TResult1 | TResult2> {
     // A short delay so loading states and skeletons are actually exercised.
-    return new Promise<{ data: any; error: any }>((resolve) => {
+    return new Promise<QueryResult>((resolve) => {
       window.setTimeout(() => {
         const rows = this.run()
         resolve({
@@ -278,7 +300,9 @@ export const supabase = {
       return { data: { session: makeSession(currentUserId) }, error: null }
     },
 
-    onAuthStateChange(callback: (event: string, session: any) => void) {
+    onAuthStateChange(
+      callback: (event: string, session: MockSession | null) => void
+    ) {
       authListeners.add(callback)
       return {
         data: {
@@ -303,13 +327,14 @@ export const supabase = {
     },
 
     async signUp({ options }: { options?: { data?: Row } }) {
-      const role = options?.data?.role
+      const role = options?.data?.role as string | undefined
       currentUserId = role === 'helper' ? HELPER_ID : FAMILY_ID
       const profile = db.profiles.find((row) => row.id === currentUserId)
       if (profile && options?.data) {
-        if (options.data.full_name) profile.full_name = options.data.full_name
-        if (options.data.phone) profile.phone = options.data.phone
-        if (options.data.city) profile.city = options.data.city
+        const patch = options.data
+        if (patch.full_name) profile.full_name = patch.full_name
+        if (patch.phone) profile.phone = patch.phone
+        if (patch.city) profile.city = patch.city
       }
       writeStoredUser(currentUserId)
       const session = makeSession(currentUserId)
@@ -376,7 +401,8 @@ export function demoSignInAs(role: 'family_member' | 'helper') {
   emitAuth('SIGNED_IN')
 }
 
-export function demoCurrentRole() {
+export function demoCurrentRole(): string | null {
   if (!currentUserId) return null
-  return db.profiles.find((row) => row.id === currentUserId)?.role ?? null
+  const role = db.profiles.find((row) => row.id === currentUserId)?.role
+  return typeof role === 'string' ? role : null
 }
