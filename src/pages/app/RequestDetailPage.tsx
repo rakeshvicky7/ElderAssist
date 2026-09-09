@@ -26,7 +26,7 @@ import type { TaskRecord, UserProfile } from '../../types/app'
 
 const lifecycle: Array<[string, string]> = [
   ['open', 'Posted'],
-  ['accepted', 'Partner assigned'],
+  ['accepted', 'Helper assigned'],
   ['en-route', 'On the way'],
   ['in-progress', 'In progress'],
   ['completed', 'Completed'],
@@ -39,7 +39,7 @@ export default function RequestDetailPage() {
   const navigate = useNavigate()
 
   const [task, setTask] = useState<TaskRecord | null>(null)
-  const [partner, setPartner] = useState<UserProfile | null>(null)
+  const [helper, setHelper] = useState<UserProfile | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const [rateOpen, setRateOpen] = useState(false)
@@ -60,7 +60,7 @@ export default function RequestDetailPage() {
         .select('*')
         .eq('id', data.accepted_by)
         .maybeSingle()
-      setPartner(row as UserProfile | null)
+      setHelper(row as UserProfile | null)
     }
   }, [id])
 
@@ -285,31 +285,31 @@ export default function RequestDetailPage() {
         </div>
 
         <div className="space-y-5">
-          {partner ? (
+          {helper ? (
             <Card className="p-7">
               <p className="text-[.72rem] font-bold uppercase tracking-[.12em] text-ink-muted">
-                Care Partner
+                helper
               </p>
               <div className="mt-4 flex items-start gap-3.5">
                 <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-teal-700 font-display text-lg font-600 text-cream">
-                  {(partner.full_name ?? 'CP').slice(0, 2).toUpperCase()}
+                  {(helper.full_name ?? 'CP').slice(0, 2).toUpperCase()}
                 </span>
                 <div className="min-w-0">
                   <p className="font-display text-[1.2rem] font-600 text-ink">
-                    {partner.full_name ?? 'Care Partner'}
+                    {helper.full_name ?? 'helper'}
                   </p>
                   <p className="text-[.85rem] text-ink-muted">
-                    {partner.city ?? '—'}
+                    {helper.city ?? '—'}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-3 text-[.8rem] font-semibold">
-                    {partner.rating != null && (
+                    {helper.rating != null && (
                       <span className="inline-flex items-center gap-1 text-marigold-500">
                         <Star size={12} fill="currentColor" />{' '}
-                        {Number(partner.rating).toFixed(1)}
+                        {Number(helper.rating).toFixed(1)}
                       </span>
                     )}
                     <span className="text-ink-muted">
-                      {partner.completed_count ?? 0} visits
+                      {helper.completed_count ?? 0} visits
                     </span>
                     <span className="inline-flex items-center gap-1 text-teal-600">
                       <BadgeCheck size={12} /> Verified
@@ -317,25 +317,25 @@ export default function RequestDetailPage() {
                   </div>
                 </div>
               </div>
-              {partner.phone && isOwner && (
+              {helper.phone && isOwner && (
                 <Button
-                  href={`tel:${partner.phone}`}
+                  href={`tel:${helper.phone}`}
                   variant="outline"
                   size="sm"
                   full
                   className="mt-5"
                 >
-                  Call {partner.phone}
+                  Call {helper.phone}
                 </Button>
               )}
             </Card>
           ) : (
             <Card className="p-7">
               <p className="text-[.72rem] font-bold uppercase tracking-[.12em] text-ink-muted">
-                Care Partner
+                helper
               </p>
               <p className="mt-3 text-[.95rem] leading-relaxed text-ink-soft">
-                Not yet assigned. Verified partners near this pin code can see
+                Not yet assigned. Verified helpers near this pin code can see
                 the request now — most are picked up within a few hours.
               </p>
             </Card>
@@ -347,17 +347,21 @@ export default function RequestDetailPage() {
             </p>
             <div className="mt-4 space-y-2 text-[.9rem]">
               <div className="flex justify-between text-ink-soft">
-                <span>Service</span>
+                <span>Budget posted</span>
                 <span className="font-semibold text-ink">{inr(amount)}</span>
               </div>
               <div className="flex justify-between text-ink-soft">
-                <span>Partner share (68%)</span>
-                <span>{inr(amount * 0.68)}</span>
+                <span>Helper receives</span>
+                <span>{inr(amount)}</span>
+              </div>
+              <div className="flex justify-between text-ink-soft">
+                <span>ElderAssist fee</span>
+                <span>{inr(0)}</span>
               </div>
               <div className="flex justify-between border-t border-sand pt-2 text-ink-soft">
                 <span>Status</span>
                 <span className="font-semibold text-ink">
-                  {task.status === 'completed' ? 'Charged' : 'Not yet charged'}
+                  {task.status === 'completed' ? 'Settled' : 'Not yet due'}
                 </span>
               </div>
             </div>
@@ -412,7 +416,7 @@ export default function RequestDetailPage() {
         open={rateOpen}
         onClose={() => setRateOpen(false)}
         title="Rate this visit"
-        description="Your rating is visible to our operations team and shapes the partner's standing."
+        description="Your rating is visible to our operations team and shapes the helper's standing."
       >
         <div className="flex justify-center gap-2">
           {[1, 2, 3, 4, 5].map((star) => (

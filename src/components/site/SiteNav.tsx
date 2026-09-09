@@ -7,11 +7,11 @@ import { useAuth } from '../../context/useAuth'
 import { cn } from '../../lib/cn'
 
 const links = [
-  { to: '/services', label: 'Services' },
+  { to: '/services', label: 'Tasks' },
   { to: '/how-it-works', label: 'How it works' },
   { to: '/pricing', label: 'Pricing' },
   { to: '/trust', label: 'Safety' },
-  { to: '/partners', label: 'Become a partner' },
+  { to: '/helpers', label: 'Earn nearby' },
   { to: '/investors', label: 'Investors' },
 ]
 
@@ -35,7 +35,7 @@ export default function SiteNav() {
       <div className="no-print bg-teal-800 text-cream">
         <div className="container-x flex flex-wrap items-center justify-center gap-x-6 gap-y-1 py-2 text-[.8rem]">
           <span className="opacity-90">
-            Live in 9 Indian cities · Care desk open 24/7
+            Post a task free · Local helpers, ID verified
           </span>
           <a
             href="tel:1800000000"

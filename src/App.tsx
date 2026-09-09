@@ -11,7 +11,7 @@ const ServicesPage = lazy(() => import('./pages/site/ServicesPage'))
 const HowItWorksPage = lazy(() => import('./pages/site/HowItWorksPage'))
 const PricingPage = lazy(() => import('./pages/site/PricingPage'))
 const TrustPage = lazy(() => import('./pages/site/TrustPage'))
-const PartnersPage = lazy(() => import('./pages/site/PartnersPage'))
+const HelpersPage = lazy(() => import('./pages/site/HelpersPage'))
 const InvestorsPage = lazy(() => import('./pages/site/InvestorsPage'))
 const AboutPage = lazy(() => import('./pages/site/AboutPage'))
 const ContactPage = lazy(() => import('./pages/site/ContactPage'))
@@ -93,7 +93,8 @@ export default function App() {
         <Route path="how-it-works" element={<HowItWorksPage />} />
         <Route path="pricing" element={<PricingPage />} />
         <Route path="trust" element={<TrustPage />} />
-        <Route path="partners" element={<PartnersPage />} />
+        <Route path="helpers" element={<HelpersPage />} />
+        <Route path="partners" element={<Navigate to="/helpers" replace />} />
         <Route path="investors" element={<InvestorsPage />} />
         <Route path="about" element={<AboutPage />} />
         <Route path="contact" element={<ContactPage />} />

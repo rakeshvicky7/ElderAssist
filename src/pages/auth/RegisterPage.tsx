@@ -19,14 +19,14 @@ const roleOptions: Array<{
 }> = [
   {
     value: 'family_member',
-    label: 'I need care for a parent',
-    body: 'Post requests, track visits, hold a care wallet.',
+    label: 'I need help for a parent',
+    body: 'Post tasks with a budget and follow them to completion.',
     icon: Users,
   },
   {
     value: 'helper',
-    label: 'I want to work as a Care Partner',
-    body: 'Find visits near you and get paid weekly.',
+    label: 'I want to earn as a helper',
+    body: 'Take tasks near you and get paid when you finish.',
     icon: HeartHandshake,
   },
 ]
@@ -71,7 +71,7 @@ export default function RegisterPage() {
   return (
     <AuthLayout
       title="Create your account"
-      subtitle="Free to start. No card, no commitment — book your first visit when you actually need one."
+      subtitle="Free on both sides. No card, no commitment — post your first task only when you actually need one."
       footer={
         <>
           Already have an account?{' '}
@@ -194,8 +194,8 @@ export default function RegisterPage() {
 
         <p className="text-[.8rem] leading-relaxed text-ink-muted">
           By creating an account you agree to our terms of service and privacy
-          policy. We never share your parents' details with anyone outside an
-          active visit.
+          policy. Your parents' details are shared only with the one helper
+          assigned to an active task.
         </p>
       </form>
     </AuthLayout>

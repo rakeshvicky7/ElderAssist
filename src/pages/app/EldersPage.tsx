@@ -126,11 +126,11 @@ export default function EldersPage() {
   return (
     <>
       <PageTitle
-        title="My parents"
-        subtitle="The file a Care Partner or a paramedic sees. Keep it current — in an emergency it is the only thing that speaks for them."
+        title="Elders"
+        subtitle="The reference file a helper reads when they arrive. Keep it current — in an emergency it is the only thing that speaks for them."
         action={
           <Button onClick={openNew}>
-            <Plus size={17} /> Add a parent
+            <Plus size={17} /> Add an elder
           </Button>
         }
       />
@@ -149,9 +149,9 @@ export default function EldersPage() {
       ) : elders.length === 0 ? (
         <EmptyState
           icon={Users}
-          title="No parent profiles yet"
+          title="No elder profiles yet"
           body="Add your mother or father — name, address, blood group, conditions, medication and emergency contacts. It takes five minutes and it never has to be done again."
-          actionLabel="Add a parent"
+          actionLabel="Add an elder"
           onAction={openNew}
         />
       ) : (
@@ -236,8 +236,8 @@ export default function EldersPage() {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title={editing ? `Edit ${editing.full_name}` : 'Add a parent'}
-        description="Everything here is encrypted and visible only to you and to a partner during an active visit."
+        title={editing ? `Edit ${editing.full_name}` : 'Add an elder'}
+        description="Everything here is encrypted and visible only to you and to a helper during an active visit."
         width="max-w-2xl"
       >
         <form onSubmit={save} className="space-y-5">
@@ -308,7 +308,7 @@ export default function EldersPage() {
             onChange={(event) =>
               setForm({ ...form, medical_conditions: event.target.value })
             }
-            placeholder="Anything a partner or paramedic should know immediately."
+            placeholder="Anything a helper or paramedic should know immediately."
           />
 
           <Textarea
@@ -347,12 +347,12 @@ export default function EldersPage() {
               setForm({ ...form, languages: event.target.value })
             }
             placeholder="Tamil, English"
-            hint="We match a partner who speaks one of these."
+            hint="We match a helper who speaks one of these."
           />
 
           <div className="flex gap-3 pt-2">
             <Button type="submit" full disabled={busy}>
-              {busy ? 'Saving…' : editing ? 'Save changes' : 'Add parent'}
+              {busy ? 'Saving…' : editing ? 'Save changes' : 'Add elder'}
             </Button>
             <Button type="button" variant="outline" onClick={() => setOpen(false)}>
               Cancel

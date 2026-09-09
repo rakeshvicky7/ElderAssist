@@ -1,215 +1,477 @@
 /* ------------------------------------------------------------------
    ElderAssist — product & market content.
-   Kept out of components so copy can be edited without touching JSX,
-   and so it can later be moved behind a CMS without a rewrite.
+
+   The platform is a two-sided LOCAL TASK MARKETPLACE, not a managed
+   care service. One side posts bounded, paid tasks for an elderly
+   parent; the other side is local people who want flexible work —
+   students, job-seekers and skilled tradespeople. Everything in this
+   file should reflect that. Nothing here should imply employed
+   caregivers, subscriptions, clinical care or insurance cover.
    ------------------------------------------------------------------ */
 
-export interface ServiceItem {
+export interface TaskCategory {
   slug: string
   icon: string
   name: string
+  group: 'repairs' | 'errands' | 'accompany' | 'urgent'
   blurb: string
-  from: number
+  low: number
+  high: number
   duration: string
   popular?: boolean
 }
 
-/** Categories a family can request. `from` is the floor price in INR. */
-export const SERVICES: ServiceItem[] = [
+/** The task taxonomy, grouped by the three cases in the problem analysis. */
+export const TASK_GROUPS = {
+  repairs: {
+    label: 'Repairs & maintenance',
+    line: 'Something in the house has stopped working and nobody is there to deal with it.',
+  },
+  errands: {
+    label: 'Pickups & errands',
+    line: 'Something needs collecting, paying or dropping off, somewhere across town.',
+  },
+  accompany: {
+    label: 'Going somewhere with them',
+    line: 'A trip your parent should not make alone, and you cannot make with them.',
+  },
+  urgent: {
+    label: 'Urgent help',
+    line: 'Something has happened and somebody needs to be there now.',
+  },
+} as const
+
+/** `low`–`high` is the budget range families typically post, in rupees.
+    The family sets the amount; it is not a platform price list. */
+export const TASKS: TaskCategory[] = [
   {
-    slug: 'hospital-escort',
-    icon: 'Stethoscope',
-    name: 'Hospital & doctor visits',
+    slug: 'plumbing',
+    icon: 'Droplets',
+    name: 'Plumbing',
+    group: 'repairs',
     blurb:
-      'A Care Partner accompanies your parent to the appointment, speaks to the doctor, and uploads the prescription and a written summary before they leave the building.',
-    from: 799,
-    duration: '3–4 hrs',
+      'A leaking tap, a blocked drain, a motor that will not start, an overhead tank that needs cleaning. Posted with photos, picked up by a plumber who works in that area.',
+    low: 300,
+    high: 1500,
+    duration: '1–3 hrs',
     popular: true,
+  },
+  {
+    slug: 'electrical',
+    icon: 'Zap',
+    name: 'Electrical repairs',
+    group: 'repairs',
+    blurb:
+      'Fan, switchboard, wiring, inverter, tube light, water heater. The jobs that are trivial when you are in the house and impossible when you are not.',
+    low: 250,
+    high: 2000,
+    duration: '1–3 hrs',
+    popular: true,
+  },
+  {
+    slug: 'appliances',
+    icon: 'Refrigerator',
+    name: 'Home appliance repair',
+    group: 'repairs',
+    blurb:
+      'Fridge, washing machine, mixer, geyser, air conditioner, television. Either a repair on the spot or a pickup to the service centre and back.',
+    low: 400,
+    high: 3000,
+    duration: '2–4 hrs',
+  },
+  {
+    slug: 'house-repairs',
+    icon: 'Hammer',
+    name: 'House repairs & carpentry',
+    group: 'repairs',
+    blurb:
+      'Seepage on a wall, a door that will not shut, broken tiles, a shelf to be put up, a room to be painted. Masons, carpenters and painters who live nearby.',
+    low: 500,
+    high: 8000,
+    duration: 'Half day+',
+  },
+  {
+    slug: 'vehicle',
+    icon: 'Bike',
+    name: 'Vehicle service & repair',
+    group: 'repairs',
+    blurb:
+      'The scooter that has not been serviced in a year, or the car that needs to go for its check-up. Collected, taken, returned, with the bill photographed.',
+    low: 300,
+    high: 1200,
+    duration: '2–5 hrs',
   },
   {
     slug: 'medicines',
     icon: 'Pill',
-    name: 'Medicines & refills',
+    name: 'Medicine pickup',
+    group: 'errands',
     blurb:
-      'Prescription collected, verified against the last one, delivered home. We track refill dates and raise the request before the strip runs out.',
-    from: 249,
-    duration: '60–90 min',
+      'Collected from the pharmacy or hospital counter against a prescription photo, checked against the old strip, delivered to the door.',
+    low: 150,
+    high: 400,
+    duration: '45–90 min',
     popular: true,
   },
   {
     slug: 'groceries',
     icon: 'ShoppingBasket',
-    name: 'Groceries & essentials',
+    name: 'Groceries & provisions',
+    group: 'errands',
     blurb:
-      'The monthly ration, the vegetables, the gas cylinder booking — bought to a list your parent approves, with the bill photographed and itemised.',
-    from: 299,
+      'The monthly ration, vegetables from the market, the specific brand from the specific shop that no delivery app carries.',
+    low: 150,
+    high: 500,
     duration: '1–2 hrs',
   },
   {
-    slug: 'bills-banking',
-    icon: 'Landmark',
-    name: 'Bills, bank & post office',
+    slug: 'documents',
+    icon: 'ScrollText',
+    name: 'Documents & paperwork',
+    group: 'errands',
     blurb:
-      'Electricity and water bills, cheque deposits, passbook updates, KYC re-submission. The queue is ours, not theirs.',
-    from: 349,
-    duration: '2–3 hrs',
+      'Collecting or submitting papers at a bank, panchayat, tahsildar office, post office or court. Queueing, which is most of the work.',
+    low: 300,
+    high: 900,
+    duration: '2–5 hrs',
   },
   {
-    slug: 'paperwork',
-    icon: 'FileText',
-    name: 'Pension & government paperwork',
+    slug: 'bills',
+    icon: 'Receipt',
+    name: 'Bill payments & banking',
+    group: 'errands',
     blurb:
-      'Annual life certificate, Aadhaar correction, property tax, ration card, passport renewal. Deadlines tracked so nothing lapses quietly.',
-    from: 599,
+      'Electricity, water, property tax, passbook update, a cheque to deposit. Paid in person where paying online is not an option.',
+    low: 150,
+    high: 500,
+    duration: '1–3 hrs',
+  },
+  {
+    slug: 'heavy',
+    icon: 'Flame',
+    name: 'Gas cylinder & heavy items',
+    group: 'errands',
+    blurb:
+      'Booking and carrying the cylinder up two floors, a sack of rice, a mattress, anything a 74-year-old should not be lifting.',
+    low: 150,
+    high: 600,
+    duration: '1–2 hrs',
+  },
+  {
+    slug: 'hospital',
+    icon: 'Stethoscope',
+    name: 'Hospital companion',
+    group: 'accompany',
+    blurb:
+      'Someone to go along for a check-up, a scan or a test: to handle the counter, the queue and the paperwork, and to write down what the doctor said.',
+    low: 400,
+    high: 1200,
     duration: '3–5 hrs',
-  },
-  {
-    slug: 'home-repairs',
-    icon: 'Wrench',
-    name: 'Home repairs & upkeep',
-    blurb:
-      'We source the plumber or electrician, stay in the house while the work happens, check it, and settle the payment. No stranger left unsupervised.',
-    from: 399,
-    duration: '2–4 hrs',
-  },
-  {
-    slug: 'diagnostics',
-    icon: 'Activity',
-    name: 'Home diagnostics & physio',
-    blurb:
-      'Blood work, ECG and physiotherapy arranged at home with partner labs. Reports land in your app, not in a folder on a shelf.',
-    from: 499,
-    duration: '1–2 hrs',
-  },
-  {
-    slug: 'companionship',
-    icon: 'HeartHandshake',
-    name: 'Companionship visits',
-    blurb:
-      'An hour of tea and conversation, a walk in the park, help with a video call to the grandchildren. The service families underestimate and parents ask for most.',
-    from: 299,
-    duration: '1–2 hrs',
     popular: true,
   },
   {
-    slug: 'travel',
-    icon: 'Plane',
-    name: 'Airport & travel escort',
+    slug: 'office',
+    icon: 'Building2',
+    name: 'Bank & office companion',
+    group: 'accompany',
     blurb:
-      'Door-to-gate assistance, wheelchair coordination, and a handover message the moment they are seated.',
-    from: 999,
-    duration: '4–6 hrs',
-  },
-  {
-    slug: 'tech-help',
-    icon: 'Smartphone',
-    name: 'Phone & tech help',
-    blurb:
-      'UPI set up safely, a new phone configured, the smart TV made to work, and a patient explanation of why the OTP should never be shared.',
-    from: 249,
-    duration: '45–60 min',
-  },
-  {
-    slug: 'festival',
-    icon: 'Sparkles',
-    name: 'Festival & occasion help',
-    blurb:
-      'Diwali cleaning, temple visits, sweets for the neighbours, a birthday cake delivered on the right morning. Presence, by proxy.',
-    from: 449,
+      'Going with them to the bank, the pension office, the registrar, the passport centre — anywhere a form has to be filled and a queue has to be stood in.',
+    low: 300,
+    high: 900,
     duration: '2–4 hrs',
+  },
+  {
+    slug: 'travel',
+    icon: 'TrainFront',
+    name: 'Station & airport help',
+    group: 'accompany',
+    blurb:
+      'A drop or a pickup, luggage carried, wheelchair arranged, and a message to you the moment they are seated or safely home.',
+    low: 400,
+    high: 1500,
+    duration: '2–5 hrs',
+  },
+  {
+    slug: 'tech',
+    icon: 'Smartphone',
+    name: 'Phone & device help',
+    group: 'accompany',
+    blurb:
+      'A new phone set up, the TV made to work, a video call that keeps failing, and a patient explanation of why the OTP is never shared.',
+    low: 150,
+    high: 400,
+    duration: '45–60 min',
   },
   {
     slug: 'emergency',
     icon: 'Siren',
-    name: 'Emergency response',
+    name: 'Emergency assistance',
+    group: 'urgent',
     blurb:
-      'One press. The nearest verified partner is dispatched, the family is called, and the hospital of record is notified. Median dispatch under 12 minutes in covered pin codes.',
-    from: 0,
+      'An alert naming the elder, what has happened and where they are, broadcast to every available helper in the area at once instead of to one person at a time.',
+    low: 0,
+    high: 0,
     duration: 'Immediate',
   },
 ]
 
-export interface Plan {
-  id: string
-  name: string
-  tagline: string
-  inr: number
-  usd: number
-  cadence: string
-  features: string[]
-  highlight?: boolean
-  cta: string
-}
+/** Who registers on the supply side, and why. Straight from the
+    problem analysis: this is the labour half of the same local economy. */
+export const HELPER_TYPES = [
+  {
+    icon: 'GraduationCap',
+    title: 'Students',
+    body:
+      'A few hours between classes, near home, that pay. Short-duration work is close to absent in the Indian labour market — this is a task list, not a job you have to commit to.',
+  },
+  {
+    icon: 'HardHat',
+    title: 'Skilled tradespeople',
+    body:
+      'Plumbers, electricians, mechanics, carpenters, masons. You already do this work; here you list your skills and get local jobs without paying a middleman for the lead.',
+  },
+  {
+    icon: 'Briefcase',
+    title: 'People looking for work',
+    body:
+      'Youth unemployment is 9.9% nationally and 13.6% among urban youth. A completed-task record on ElderAssist is a work history you can show, which most informal work never gives you.',
+  },
+]
 
-export const PLANS: Plan[] = [
+/** Set against a fixed price list on purpose: the family names a
+    budget, and for skilled work the amount is agreed between the two
+    people. See PRICING_NOTES. */
+export const PRICING_NOTES = [
   {
-    id: 'payg',
-    name: 'Pay as you go',
-    tagline: 'For occasional needs, or to try us once.',
-    inr: 0,
-    usd: 0,
-    cadence: 'no monthly fee',
-    cta: 'Start free',
-    features: [
-      'Book any service, priced per visit from ₹249',
-      'Police-verified Care Partner every time',
-      'Photo and note evidence on every visit',
-      'Live tracking and in-app chat',
-      'Emergency SOS included at no charge',
+    title: 'You set the amount',
+    body:
+      'When you post a task you say what you are willing to pay for it. There is no fixed rate card, because a leaking tap in Coimbatore and a leaking tap in Gurugram are not the same job.',
+  },
+  {
+    title: 'Skilled work is agreed, not quoted',
+    body:
+      'For a repair where the cost depends on what is actually wrong, the helper inspects, tells you what it will take, and you agree the amount before the work starts.',
+  },
+  {
+    title: 'No subscription, no joining fee',
+    body:
+      'Both sides register free. You pay when a task is done, and only for that task. Nothing is charged for having an account, an elder profile, or an unanswered request.',
+  },
+  {
+    title: 'Materials are separate and receipted',
+    body:
+      'The medicines, the tap washer, the cylinder — those are the actual cost, shown on a photographed bill. The task amount is for the person’s time and skill.',
+  },
+]
+
+/* Helper verification, stated at the level the platform actually
+   performs it. No claims of police checks, training or insurance. */
+export const VERIFICATION_STEPS = [
+  {
+    step: '01',
+    title: 'Government ID, checked',
+    body:
+      'Every helper registers with Aadhaar or another government photo ID and a working phone number. The name on the account is the name on the ID; unverified accounts cannot accept a task.',
+  },
+  {
+    step: '02',
+    title: 'A profile you can read before you agree',
+    body:
+      'Skills, trade, area they work in, languages, how many tasks they have completed and what other families said. You see all of it before a helper is confirmed on your task.',
+  },
+  {
+    step: '03',
+    title: 'One helper, on the record',
+    body:
+      'A task is assigned to exactly one person, with their identity and the time recorded on it. There is no anonymous pool and no reassignment you are not told about.',
+  },
+  {
+    step: '04',
+    title: 'Rated after every task',
+    body:
+      'The family rates the helper when the task closes. Ratings are visible on the profile, and a helper who keeps failing them stops receiving work.',
+  },
+  {
+    step: '05',
+    title: 'What we do not claim',
+    body:
+      'We are not a police-verification service, we do not employ helpers, and we do not carry insurance on their behalf. Third-party background checks are the next thing we are building; until they exist we would rather say so than imply otherwise.',
+  },
+]
+
+/* Illustrative situations, deliberately not written as quotes from
+   named customers, which would be fabricated social proof. */
+export const SCENARIOS = [
+  {
+    tag: 'The favour you have run out of',
+    title: 'You have asked the neighbour three times this month',
+    body:
+      'Informal help works until it does not, and every use costs you something you cannot repay. A paid task asks nothing of a relationship — and it can be asked at 11 p.m. on a Tuesday.',
+  },
+  {
+    tag: 'The job no app does',
+    title: 'No delivery app collects a document from a tahsildar office',
+    body:
+      'Swiggy brings food, Urban Company sends a cleaner. Nobody picks up a paper from a government counter, waits with your father at a scan, or takes the scooter for service. Those are the tasks this is built for.',
+  },
+  {
+    tag: 'The 2 a.m. problem',
+    title: 'Something happens and you are eight time zones away',
+    body:
+      'One alert names your parent, what has happened and where they are, and reaches every available helper in that area at once — rather than you phoning relatives one at a time from another country.',
+  },
+  {
+    tag: 'The other side of it',
+    title: 'A student two streets away wants exactly this work',
+    body:
+      'Short, local, flexible, paid. The demand and the labour are already in the same locality; what has been missing is anything that puts them in touch.',
+  },
+]
+
+export const FAQS = [
+  {
+    q: 'Who actually turns up at my parent’s door?',
+    a: 'A local person who has registered on ElderAssist and chosen to accept your task — commonly a student, someone looking for flexible work, or a tradesperson if the job needs a skill. You see their profile, ID verification status, completed-task count and rating before they are confirmed, and either you or your parent can decline anyone without giving a reason.',
+  },
+  {
+    q: 'Are helpers your employees?',
+    a: 'No, and that is the point. Employing a salaried workforce to cover errands that arise a few times a month across hundreds of towns would be so expensive that the service could not exist. ElderAssist is the marketplace that connects a family with local people who are already nearby and want the work.',
+  },
+  {
+    q: 'How is the price decided?',
+    a: 'You decide it. When you post a task you name the amount you are willing to pay, and a helper who is happy with it accepts. For repairs where the cost depends on what is actually wrong, the helper inspects first and the amount is agreed between you before any work starts.',
+  },
+  {
+    q: 'What can I not ask for?',
+    a: 'Anything clinical. Helpers do not give injections, dress wounds, administer medication or offer medical opinions. They collect medicines, they accompany your parent to the hospital and write down what the doctor said — they are not nurses and we do not present them as such.',
+  },
+  {
+    q: 'My parent is not comfortable with apps. Does that break this?',
+    a: 'No. You operate the account; they only have to open the door. Every task can be confirmed to them by phone, and the elder profile you create carries their address, blood group, conditions and emergency contact so a helper arrives already knowing what matters.',
+  },
+  {
+    q: 'How do I know the task actually happened?',
+    a: 'Each task moves through open, accepted and completed, with the helper’s identity and a timestamp recorded at each step, and you are notified at every change without refreshing the page. Photographs and bills are attached to the task, so the record is not a matter of anyone’s word.',
+  },
+  {
+    q: 'How does the money reach the helper?',
+    a: 'The agreed amount is settled directly with the helper today, and the task carries the figure so both sides and you have the same record of it. Holding the amount on the platform until a task closes is the next thing on the roadmap, not something we claim already works.',
+  },
+  {
+    q: 'What happens in a real emergency?',
+    a: 'Raise an alert and it goes to every available helper in the area at once, carrying the elder’s name, the type of emergency and the location. It is a way to get a person there quickly and to stop you phoning around from abroad. It is not an ambulance service — for a medical emergency, call 112 first.',
+  },
+]
+
+/* Market figures used on the investor page. Every number is sourced.
+   Nothing here is invented. */
+export const MARKET = [
+  {
+    stat: '35.4M',
+    label: 'Indians living outside India',
+    detail:
+      '19.57 million of them permanently settled abroad. On top of that, more than a third of India’s population has migrated to metropolitan cities. Both groups have parents somewhere else.',
+    source: 'Ministry of External Affairs, Government of India, 2024',
+  },
+  {
+    stat: '9.9% / 13.6%',
+    label: 'Youth unemployment, national and urban',
+    detail:
+      'Ages 15–29. Short-duration and flexible employment remain significantly underdeveloped in the Indian labour market — the supply side of this marketplace is people who currently have no way to sell a spare afternoon.',
+    source: 'Periodic Labour Force Survey 2025, Ministry of Statistics and Programme Implementation',
+  },
+  {
+    stat: '60+',
+    label: 'The age of most parents left behind',
+    detail:
+      'Dependent on others for household work, appliance repair, medical trips and buying from local stores — the exact tasks no existing platform covers end to end.',
+    source: 'Problem analysis, ElderAssist Phase 3 report',
+  },
+  {
+    stat: 'Two-sided',
+    label: 'The gap is symmetrical',
+    detail:
+      'Verified local demand for elder assistance does not meet available local labour, because no platform mediates between them. Both sides of this market already exist and are already in the same locality.',
+    source: 'ElderAssist requirements analysis',
+  },
+]
+
+export const COMPETITORS = [
+  {
+    name: 'Urban Company, TaskRabbit',
+    does: 'Home services from a managed pro network',
+    gap: 'Standardised jobs in large cities only. No elder context, no one to accompany a parent anywhere, no visibility for a family member who is not in the house.',
+  },
+  {
+    name: 'Swiggy, Zomato, Blinkit',
+    does: 'Food and instant grocery delivery',
+    gap: 'Delivery from partner stores. Nobody will collect a document from a government office or a specific item from the shop your mother has used for thirty years.',
+  },
+  {
+    name: 'Pharmeasy, MedBuddy',
+    does: 'Medicine delivery and home health check-ups',
+    gap: 'One category, transaction by transaction. No companion for the hospital visit itself, and nothing that covers the other nine things that went wrong this month.',
+  },
+  {
+    name: 'Rapido, Uber, Ola',
+    does: 'Transport and local parcel movement',
+    gap: 'Moves a person or a packet from A to B. Does not wait, does not queue, does not stay in the house while the electrician works.',
+  },
+]
+
+export const ROADMAP = [
+  {
+    phase: 'Now',
+    title: 'Working two-sided prototype',
+    points: [
+      'Family and helper roles with separate dashboards and role-scoped access',
+      'Full task lifecycle: post, browse, filter, accept, complete — one helper per task',
+      'Elder profiles, emergency alerts, in-app notifications',
+      'Task state changes reaching connected clients in realtime, no refresh',
     ],
   },
   {
-    id: 'essential',
-    name: 'Care Essential',
-    tagline: 'The steady rhythm most families settle into.',
-    inr: 1499,
-    usd: 18,
-    cadence: 'per month, per parent',
-    cta: 'Choose Essential',
-    features: [
-      'Everything in Pay as you go',
-      '4 standard visits included each month',
-      'Weekly wellness call, transcript shared with you',
-      'Medicine refill tracking and auto-scheduling',
-      'Priority dispatch — 30% faster median assignment',
-      '24/7 family helpline in English, Hindi + 6 languages',
+    phase: 'Next 2 quarters',
+    title: 'Make it safe enough to scale',
+    points: [
+      'Third-party background verification integrated, not just ID capture',
+      'Payments held on the platform until a task is marked complete',
+      'Ratings and dispute handling, with an administrative role — none exists today',
+      'Real users from both sides in one town before opening a second',
     ],
   },
   {
-    id: 'complete',
-    name: 'Care Complete',
-    tagline: 'A named human who knows your parent by name.',
-    inr: 3999,
-    usd: 47,
-    cadence: 'per month, per parent',
-    highlight: true,
-    cta: 'Choose Complete',
-    features: [
-      'Everything in Care Essential',
-      '12 standard visits included each month',
-      'Dedicated Care Manager — one person, not a queue',
-      'Preferred Care Partner assigned to your parent',
-      'Hospital escort with doctor debrief written up',
-      'Monthly care report — visits, vitals, spend, concerns',
-      'Emergency response with ambulance coordination',
+    phase: '12–18 months',
+    title: 'Density, then depth',
+    points: [
+      'Tier-2 and tier-3 towns first — that is where the parents are, and where no competitor operates',
+      'Skilled-trade listings so tradespeople win repeat local work through the platform',
+      'Vernacular interface and voice confirmation for the elder, not only the child',
+      'Diaspora payment rails so a task can be funded from the country the child lives in',
     ],
   },
+]
+
+export const BUSINESS_MODEL = [
   {
-    id: 'concierge',
-    name: 'Concierge',
-    tagline: 'For high-dependency or post-surgical care.',
-    inr: 8999,
-    usd: 105,
-    cadence: 'per month, per parent',
-    cta: 'Talk to us',
-    features: [
-      'Everything in Care Complete',
-      'Unlimited standard visits',
-      'Daily check-in call with same-day escalation',
-      'Quarterly full health screening coordinated end to end',
-      'Attendant and nursing placement, vetted and supervised',
-      'Legal, tax and property errand support',
-    ],
+    label: 'Commission on completed tasks',
+    value: '10–15%',
+    note: 'Charged only when a task closes. The model being tested, not an audited figure.',
+  },
+  {
+    label: 'Average task value',
+    value: '₹300–₹800',
+    note: 'Errands at the low end, skilled repairs materially higher.',
+  },
+  {
+    label: 'Tasks per active family, per month',
+    value: '2–4',
+    note: 'Frequency, not size, is what makes this a business.',
+  },
+  {
+    label: 'Cost to serve a task',
+    value: 'Near zero',
+    note: 'No employed workforce, no fleet, no inventory. This is what makes sporadic demand viable.',
   },
 ]
 
@@ -217,227 +479,25 @@ export interface CityRow {
   name: string
   state: string
   status: 'live' | 'soon'
-  partners?: string
 }
 
 export const CITIES: CityRow[] = [
   { name: 'Bengaluru', state: 'Karnataka', status: 'live' },
   { name: 'Chennai', state: 'Tamil Nadu', status: 'live' },
   { name: 'Hyderabad', state: 'Telangana', status: 'live' },
-  { name: 'Mumbai', state: 'Maharashtra', status: 'live' },
-  { name: 'Pune', state: 'Maharashtra', status: 'live' },
-  { name: 'Delhi NCR', state: 'Delhi', status: 'live' },
-  { name: 'Kochi', state: 'Kerala', status: 'live' },
+  { name: 'Visakhapatnam', state: 'Andhra Pradesh', status: 'live' },
   { name: 'Coimbatore', state: 'Tamil Nadu', status: 'live' },
   { name: 'Mysuru', state: 'Karnataka', status: 'live' },
-  { name: 'Thiruvananthapuram', state: 'Kerala', status: 'soon' },
-  { name: 'Kolkata', state: 'West Bengal', status: 'soon' },
-  { name: 'Ahmedabad', state: 'Gujarat', status: 'soon' },
-  { name: 'Jaipur', state: 'Rajasthan', status: 'soon' },
-  { name: 'Visakhapatnam', state: 'Andhra Pradesh', status: 'soon' },
-  { name: 'Mangaluru', state: 'Karnataka', status: 'soon' },
+  { name: 'Vijayawada', state: 'Andhra Pradesh', status: 'live' },
   { name: 'Madurai', state: 'Tamil Nadu', status: 'soon' },
-  { name: 'Lucknow', state: 'Uttar Pradesh', status: 'soon' },
-  { name: 'Indore', state: 'Madhya Pradesh', status: 'soon' },
+  { name: 'Mangaluru', state: 'Karnataka', status: 'soon' },
+  { name: 'Warangal', state: 'Telangana', status: 'soon' },
+  { name: 'Kochi', state: 'Kerala', status: 'soon' },
+  { name: 'Thiruvananthapuram', state: 'Kerala', status: 'soon' },
+  { name: 'Pune', state: 'Maharashtra', status: 'soon' },
   { name: 'Nagpur', state: 'Maharashtra', status: 'soon' },
-  { name: 'Chandigarh', state: 'Punjab', status: 'soon' },
-]
-
-export const VERIFICATION_STEPS = [
-  {
-    step: '01',
-    title: 'Identity, proven',
-    body: 'Aadhaar and PAN verified against government records through a licensed KYC provider. No pseudonyms, no borrowed accounts.',
-  },
-  {
-    step: '02',
-    title: 'Police verification',
-    body: 'Criminal record check filed with the local commissionerate. A partner cannot take a booking until the certificate is on file.',
-  },
-  {
-    step: '03',
-    title: 'Address & references',
-    body: 'Residence confirmed in person. Two references contacted by our team and their responses recorded, not ticked off.',
-  },
-  {
-    step: '04',
-    title: 'Interview & training',
-    body: 'A structured interview, then a 12-hour eldercare orientation: dignity and consent, mobility support, dementia basics, medical emergency triage, financial-abuse red flags.',
-  },
-  {
-    step: '05',
-    title: 'Insured & continuously reviewed',
-    body: '₹5 lakh liability cover per partner. Ratings, incident reports and spot audits are reviewed monthly; a partner below 4.3 stars is retrained or removed.',
-  },
-]
-
-/* Scenarios, not testimonials. These are illustrative situations the
-   product is designed for — deliberately not written as quotes from
-   named customers, which would be fabricated social proof. Replace with
-   consented, attributable quotes once the pilot has real families. */
-export const SCENARIOS = [
-  {
-    tag: 'The 2 a.m. problem',
-    title: 'A fall at night, and you are eight time zones away',
-    body:
-      'Your mother presses the SOS on her ElderAssist card. The nearest verified partner is dispatched, your phone rings within a minute, and by the time you are awake enough to think, someone is already at the door and a hospital has been called.',
-  },
-  {
-    tag: 'The quiet erosion',
-    title: 'Nobody tells you the pills ran out three days ago',
-    body:
-      'Refills are tracked against the prescription, not against memory. When a strip is running low the request is raised automatically, delivered, and logged — so a missed dose becomes a notification instead of a hospitalisation six weeks later.',
-  },
-  {
-    tag: 'The uncomfortable ask',
-    title: 'You are tired of asking the neighbours for favours',
-    body:
-      'Informal help works until the day it does not, and it costs you a relationship every time you use it. Paid, accountable, recorded assistance removes the debt from the arrangement — for you and for them.',
-  },
-  {
-    tag: 'The invisible day',
-    title: 'You do not actually know how they are',
-    body:
-      '"I am fine, beta" is not data. Visit notes, photographs, wellness-call transcripts and a monthly report give you the ordinary detail a daily presence would have given you.',
-  },
-]
-
-export const FAQS = [
-  {
-    q: 'Who actually turns up at my parent’s door?',
-    a: 'A Care Partner: a local resident who has cleared Aadhaar and PAN verification, police verification, an in-person address and reference check, an interview and a 12-hour eldercare orientation. Their photograph, ID and rating are shown in your app before the visit, and your parent can refuse any partner without giving a reason.',
-  },
-  {
-    q: 'My parent is not comfortable with apps. Does that break this?',
-    a: 'No. The product is built for you to operate and for them to receive. They need only a phone that rings. They also get a printed card with a large-button SOS number and their Care Manager’s direct line. Every booking can be confirmed to them by voice call in their own language.',
-  },
-  {
-    q: 'How do I know the visit actually happened as described?',
-    a: 'Each visit is opened and closed at the location, timestamped, and closed out with photographs, receipts and a written note. Bills are itemised. You can export any month as a PDF. If evidence is missing, the visit is not billable.',
-  },
-  {
-    q: 'What happens in a genuine medical emergency?',
-    a: 'SOS dispatches the nearest available partner and simultaneously calls every family contact on the file, in the order you set. We coordinate an ambulance and notify the hospital of record with your parent’s stored blood group, conditions and current medication. We are not a substitute for emergency medical services — we get your parent to them faster and with better information.',
-  },
-  {
-    q: 'How do payments work from outside India?',
-    a: 'Cards issued anywhere, UPI, and net banking are all accepted, and you can hold a prepaid care wallet in INR. Pricing is shown in your local currency at the day’s rate. All settlement to partners happens in India; nothing is handled in cash by the partner unless you specifically approve it.',
-  },
-  {
-    q: 'Is my parent’s health information safe?',
-    a: 'Medical details are stored encrypted, visible only to you, your parent, the assigned Care Manager and — for the duration of a single visit — the assigned partner. Access is row-level enforced at the database, logged, and revoked on completion. We do not sell data and we do not share it with insurers or advertisers.',
-  },
-  {
-    q: 'Can I cancel?',
-    a: 'Any time, from the app, without a phone call. Plans are monthly and stop at the end of the paid period. Unused wallet balance is refundable to source within seven working days.',
-  },
-  {
-    q: 'What are you not?',
-    a: 'We are not a hospital, a nursing agency, or a substitute for a doctor. We do not provide clinical care, administer medication or make medical decisions. We are the reliable pair of hands and the record of what happened — the layer that has been missing between a family abroad and a parent at home.',
-  },
-]
-
-/* Market figures used on the investor page. Every number is sourced;
-   `source` is rendered as a visible citation. Nothing here is invented. */
-export const MARKET = [
-  {
-    stat: '142M → 347M',
-    label: 'Indians aged 60+, 2021 to 2051',
-    detail:
-      'From 10% of the population to roughly 21%. By 2046 the elderly are projected to outnumber children under 15.',
-    source: 'CARE Ratings, India’s Eldercare Industry; UNFPA India Ageing Report',
-  },
-  {
-    stat: '35.4M',
-    label: 'Overseas Indians — the paying side of this market',
-    detail:
-      '15.85M NRIs and 19.57M PIO/OCI holders. India is the world’s largest recipient of remittances, worth 3–4% of GDP.',
-    source: 'Ministry of External Affairs, Jan 2024; Vivekananda International Foundation',
-  },
-  {
-    stat: '~$35B',
-    label: 'Projected annual specialised senior-care market by 2036',
-    detail:
-      'Against senior-living penetration below 0.5% today. The demand is not in question; organised supply is.',
-    source: 'CARE Ratings, India’s Eldercare Industry',
-  },
-  {
-    stat: '70% / 78%',
-    label: 'Depend on family for daily maintenance / have no pension',
-    detail:
-      'Dependence is on family members who have increasingly migrated. This is the gap ElderAssist is priced into.',
-    source: 'CARE Ratings, India’s Eldercare Industry',
-  },
-]
-
-export const ROADMAP = [
-  {
-    phase: 'Now',
-    title: 'Pilot — Bengaluru and Chennai',
-    points: [
-      'Two-sided marketplace live: family app, partner app, verified supply',
-      'Visit evidence, live tracking, SOS dispatch, care wallet',
-      'Manual Care Manager layer, deliberately un-automated to learn from',
-    ],
-  },
-  {
-    phase: 'Next 2 quarters',
-    title: 'Density before geography',
-    points: [
-      'Nine metros to full pin-code coverage rather than twenty cities thinly',
-      'Subscription mix target: 60% of revenue recurring',
-      'Partner-side earnings guarantees to hold supply through the ramp',
-      'Vernacular voice interface for the parent, not just the child',
-    ],
-  },
-  {
-    phase: '12–18 months',
-    title: 'From errands to health record',
-    points: [
-      'Longitudinal care record: vitals, prescriptions, visit history, ABDM-linked',
-      'Insurer and corporate-benefit distribution — eldercare as an employee benefit',
-      'Predictive escalation: pattern change in visit notes flagged to the family',
-      'Diaspora payment rails in six corridors: US, UK, UAE, Canada, Australia, Singapore',
-    ],
-  },
-]
-
-export const UNIT_ECONOMICS = [
-  { label: 'Average revenue per family, per month', value: '₹2,850', note: 'Blended across plans and per-visit usage' },
-  { label: 'Care Partner payout share', value: '68%', note: 'Above prevailing gig-platform take-home in the same cities' },
-  { label: 'Contribution margin after partner cost', value: '32%', note: 'Before Care Manager and support overhead' },
-  { label: 'Target payback on family acquisition', value: '< 5 months', note: 'Diaspora channels convert on trust, not discount' },
-]
-
-export const PARTNER_BENEFITS = [
-  {
-    icon: 'IndianRupee',
-    title: 'Earn ₹18,000–₹42,000 a month',
-    body: 'Paid weekly, directly to your bank account. You keep 68% of every booking — higher than the ride-hailing and delivery platforms operating in the same cities.',
-  },
-  {
-    icon: 'CalendarClock',
-    title: 'Work the hours you choose',
-    body: 'Set your availability by day and time. Decline any request without penalty. Most partners work 4–6 hours a day around another commitment.',
-  },
-  {
-    icon: 'GraduationCap',
-    title: 'Real training, paid for',
-    body: '12 hours of certified eldercare orientation at no cost, plus monthly refreshers. Partners who complete the advanced module take higher-value medical escort work.',
-  },
-  {
-    icon: 'ShieldCheck',
-    title: 'Insurance and protection',
-    body: 'Accident cover while on a booking, ₹5 lakh liability cover, and a support line that answers. Disputes are investigated, not decided against you by default.',
-  },
-  {
-    icon: 'TrendingUp',
-    title: 'A record that follows you',
-    body: 'Your verified profile, rating and completed-visit history is a portable work credential — the formal employment record most gig work never gives you.',
-  },
-  {
-    icon: 'Users',
-    title: 'Work that means something',
-    body: 'You are the reason someone in Toronto sleeps through the night. Partners consistently rate the work higher on meaning than on pay, and the pay is good.',
-  },
+  { name: 'Indore', state: 'Madhya Pradesh', status: 'soon' },
+  { name: 'Lucknow', state: 'Uttar Pradesh', status: 'soon' },
+  { name: 'Bhubaneswar', state: 'Odisha', status: 'soon' },
+  { name: 'Guwahati', state: 'Assam', status: 'soon' },
 ]

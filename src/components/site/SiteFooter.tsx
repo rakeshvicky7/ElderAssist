@@ -6,20 +6,20 @@ const columns = [
   {
     title: 'For families',
     links: [
-      { to: '/services', label: 'What we do' },
+      { to: '/services', label: 'What you can post' },
       { to: '/how-it-works', label: 'How it works' },
-      { to: '/pricing', label: 'Plans & pricing' },
+      { to: '/pricing', label: 'What it costs' },
       { to: '/trust', label: 'Safety & verification' },
       { to: '/register', label: 'Create an account' },
     ],
   },
   {
-    title: 'For Care Partners',
+    title: 'For helpers',
     links: [
-      { to: '/partners', label: 'Earn with ElderAssist' },
-      { to: '/partners#requirements', label: 'Who can apply' },
-      { to: '/partners#training', label: 'Training & certification' },
-      { to: '/register', label: 'Apply now' },
+      { to: '/helpers', label: 'Earn nearby' },
+      { to: '/helpers#requirements', label: 'What you need' },
+      { to: '/helpers#training', label: 'Getting started' },
+      { to: '/register', label: 'Register now' },
     ],
   },
   {
@@ -42,9 +42,9 @@ export default function SiteFooter() {
           <div>
             <Logo tone="light" />
             <p className="mt-5 max-w-sm text-[.95rem] leading-relaxed text-cream/70">
-              ElderAssist puts a verified, trained, accountable pair of hands
-              within reach of every elderly parent in India whose children live
-              somewhere else.
+              A local task board connecting families whose parents live far away
+              with students, job-seekers and tradespeople in the same
+              neighbourhood who want the work.
             </p>
 
             <div className="mt-7 space-y-2.5 text-[.9rem]">
@@ -53,7 +53,7 @@ export default function SiteFooter() {
                 className="flex items-center gap-2.5 text-cream/75 hover:text-marigold-200"
               >
                 <Phone size={15} className="text-marigold-300" /> 1800 000 000 ·
-                24/7 care desk
+                Support line
               </a>
               <a
                 href="mailto:care@elderassist.in"
@@ -99,9 +99,9 @@ export default function SiteFooter() {
               All rights reserved.
             </p>
             <p className="max-w-xl sm:text-right">
-              ElderAssist provides non-clinical assistance and coordination. We
-              are not a healthcare provider and do not offer medical advice. In
-              a medical emergency, call 112.
+ElderAssist is a marketplace for non-clinical assistance. Helpers
+              are independent local people, not our employees, and we are not a
+              healthcare provider. In a medical emergency, call 112.
             </p>
           </div>
         </div>

@@ -328,16 +328,16 @@ export default function DashboardPage() {
           />
           <StatTile
             label="Earnings"
-            value={inr(counts.spend * 0.68)}
+            value={inr(counts.spend)}
             icon={IndianRupee}
             tone="violet"
-            note="68% partner share, completed visits"
+            note="From completed tasks"
           />
         </div>
 
         <div className="mt-5 grid items-start gap-5 lg:grid-cols-[1.4fr_1fr]">
           <Card className="p-7">
-            <SpendChart data={series} title="Earnings" share={0.68} />
+            <SpendChart data={series} title="Earnings" />
           </Card>
 
           <div className="space-y-5">
@@ -366,20 +366,21 @@ export default function DashboardPage() {
               </div>
               <p className="mt-4 text-[.86rem] leading-relaxed text-ink-soft">
                 {rating
-                  ? 'Partners are reviewed monthly. Below 4.3 triggers retraining.'
+                  ? 'Helpers are reviewed monthly. Below 4.3 triggers retraining.'
                   : 'Complete your first visits to build a rating. Families see it before they confirm you.'}
               </p>
             </Card>
 
             <Card className="border-marigold-200 bg-marigold-50 p-7">
               <TrendingUp size={22} className="text-marigold-500" />
-              <h3 className="mt-3 text-[1.2rem]">Raise your earnings</h3>
+              <h3 className="mt-3 text-[1.2rem]">Get more tasks</h3>
               <p className="mt-2 text-[.9rem] leading-relaxed text-ink-soft">
-                Partners who complete the advanced medical-escort module take
-                hospital visits, which pay roughly 2.4× a standard errand.
+                Helpers who list a trade and the areas they cover get accepted
+                far more often — skilled repairs also pay several times what an
+                errand does.
               </p>
               <Button to="/app/profile" variant="outline" size="sm" className="mt-4">
-                See training <ArrowRight size={15} />
+                Complete your profile <ArrowRight size={15} />
               </Button>
             </Card>
           </div>
@@ -399,7 +400,7 @@ export default function DashboardPage() {
             <EmptyState
               icon={Compass}
               title="No visits yet"
-              body="Browse open requests near you and accept your first one. Most partners get their first booking within 48 hours of verification."
+              body="Browse open requests near you and accept your first one. Most helpers get their first booking within 48 hours of verification."
               actionLabel="Find work"
               actionTo="/app/available"
             />
@@ -422,7 +423,7 @@ export default function DashboardPage() {
                     </span>
                     <span className="flex shrink-0 items-center gap-3">
                       <span className="font-semibold text-teal-700">
-                        {inr(parseBudget(task.budget) * 0.68)}
+                        {inr(parseBudget(task.budget))}
                       </span>
                       <StatusBadge status={task.status} />
                     </span>
@@ -479,7 +480,7 @@ export default function DashboardPage() {
           note="Since you joined"
         />
         <StatTile
-          label="Awaiting a partner"
+          label="Awaiting a helper"
           value={counts.open}
           icon={Clock}
           tone="marigold"
@@ -574,7 +575,7 @@ export default function DashboardPage() {
               Emergency SOS
             </h3>
             <p className="mt-2 text-[.92rem] leading-relaxed text-ink-soft">
-              Dispatches the nearest verified partner and alerts every contact
+              Dispatches the nearest verified helper and alerts every contact
               on your parent's file. Median dispatch is under 12 minutes.
             </p>
             <Button to="/app/emergency" variant="danger" size="sm" full className="mt-5">

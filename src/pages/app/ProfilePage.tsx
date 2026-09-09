@@ -63,7 +63,7 @@ export default function ProfilePage() {
     <>
       <PageTitle
         title="Your profile"
-        subtitle="What families and partners see about you, and how we reach you."
+        subtitle="What families and helpers see about you, and how we reach you."
       />
 
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
@@ -80,7 +80,7 @@ export default function ProfilePage() {
                   {fullName || 'Your name'}
                 </p>
                 <p className="text-[.88rem] text-ink-muted">
-                  {role === 'helper' ? 'Care Partner' : 'Family member'}
+                  {role === 'helper' ? 'helper' : 'Family member'}
                   {city ? ` · ${city}` : ''}
                 </p>
               </div>
@@ -122,19 +122,19 @@ export default function ProfilePage() {
               hint={
                 role === 'helper'
                   ? 'We match you to families whose parents speak these.'
-                  : 'Used to pick a partner your parent can talk to easily.'
+                  : 'Used to pick a helper your parent can talk to easily.'
               }
             />
 
             <Textarea
-              label={role === 'helper' ? 'About you' : 'Notes for partners'}
+              label={role === 'helper' ? 'About you' : 'Notes for helpers'}
               rows={4}
               value={bio}
               onChange={(event) => setBio(event.target.value)}
               placeholder={
                 role === 'helper'
                   ? 'Three years supporting elderly residents in Jayanagar. Comfortable with hospital visits and wheelchair assistance.'
-                  : 'Anything a partner should know when they arrive — building access, who else lives at home, best times to visit.'
+                  : 'Anything a helper should know when they arrive — building access, who else lives at home, best times to visit.'
               }
             />
 
@@ -147,7 +147,7 @@ export default function ProfilePage() {
               hint="Changing this changes which dashboard you see. Existing requests are unaffected."
             >
               <option value="family_member">Family member</option>
-              <option value="helper">Care Partner</option>
+              <option value="helper">helper</option>
             </Select>
 
             <Button type="submit" size="lg" disabled={busy}>
@@ -201,9 +201,10 @@ export default function ProfilePage() {
               </ol>
             ) : (
               <p className="mt-4 text-[.93rem] leading-relaxed text-ink-soft">
-                Family accounts are verified by phone. Every Care Partner who
-                can see your requests has cleared five independent checks
-                including police verification.
+                Family accounts are verified by phone. Every helper who can
+                accept your task has verified their identity against a
+                government photo ID, and you see their profile and rating
+                before they are confirmed.
               </p>
             )}
           </Card>
@@ -236,26 +237,24 @@ export default function ProfilePage() {
                 </div>
                 <p className="mt-4 flex gap-2.5 text-[.85rem] leading-relaxed text-ink-soft">
                   <ShieldCheck size={15} className="mt-0.5 shrink-0 text-teal-600" />
-                  Ratings are reviewed monthly. A partner below 4.3 is retrained
+                  Ratings are reviewed monthly. A helper below 4.3 is retrained
                   before being removed — we would rather fix than churn.
                 </p>
               </Card>
 
               <Card className="border-marigold-200 bg-marigold-50 p-7">
                 <GraduationCap size={22} className="text-marigold-500" />
-                <h2 className="mt-3 text-[1.2rem]">Training modules</h2>
+                <h2 className="mt-3 text-[1.2rem]">Get accepted more often</h2>
                 <ul className="mt-4 space-y-2.5 text-[.9rem] text-ink-soft">
                   {[
-                    ['Eldercare foundations', 'Completed'],
-                    ['Dementia and memory support', 'Available'],
-                    ['Medical escort — advanced', 'Available · pays 2.4×'],
-                    ['Financial-abuse recognition', 'Available'],
-                  ].map(([name, state]) => (
-                    <li key={name} className="flex justify-between gap-3">
-                      <span className="font-medium text-ink">{name}</span>
-                      <span className="shrink-0 text-[.82rem] text-ink-muted">
-                        {state}
-                      </span>
+                    'List the trade you actually practise, not one you might try',
+                    'Name the specific areas you can reach within the hour',
+                    'Add the languages you speak — families filter on it',
+                    'Close tasks with a photo and the bill; ratings follow from it',
+                  ].map((tip) => (
+                    <li key={tip} className="flex gap-2.5">
+                      <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-marigold-400" />
+                      {tip}
                     </li>
                   ))}
                 </ul>

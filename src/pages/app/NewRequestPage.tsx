@@ -10,7 +10,7 @@ import { ErrorNote } from '../../components/ui/States'
 import { useAuth } from '../../context/useAuth'
 import { useToast } from '../../components/ui/toast-context'
 import { createTask, fetchElders, uploadTaskImage } from '../../lib/api'
-import { SERVICES } from '../../data/content'
+import { TASKS } from '../../data/content'
 import { inr } from '../../lib/format'
 import type { ElderRecord } from '../../types/app'
 import { cn } from '../../lib/cn'
@@ -21,7 +21,7 @@ export default function NewRequestPage() {
   const toast = useToast()
 
   const [elders, setElders] = useState<ElderRecord[]>([])
-  const [category, setCategory] = useState(SERVICES[0].name)
+  const [category, setCategory] = useState(TASKS[0].name)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [location, setLocation] = useState(profile?.city ?? '')
@@ -35,7 +35,7 @@ export default function NewRequestPage() {
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
 
-  const selected = SERVICES.find((service) => service.name === category)
+  const selected = TASKS.find((task) => task.name === category)
 
   useEffect(() => {
     if (!profile?.id) return
@@ -50,7 +50,7 @@ export default function NewRequestPage() {
   }, [profile?.id])
 
   useEffect(() => {
-    if (selected && !budget) setBudget(String(selected.from))
+    if (selected && !budget) setBudget(String(selected.low))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [category])
 
@@ -75,9 +75,10 @@ export default function NewRequestPage() {
       setError('Enter a budget as a number, in rupees.')
       return
     }
-    if (selected && selected.from > 0 && amount < selected.from) {
+    if (selected && selected.low > 0 && amount < selected.low / 2) {
       setError(
-        `The floor for ${selected.name} is ${inr(selected.from)}. A lower budget will not be picked up.`
+        `Families usually post ${inr(selected.low)}–${inr(selected.high)} for ${selected.name}. ` +
+          'You can offer less, but it is unlikely to be accepted.'
       )
       return
     }
@@ -119,15 +120,15 @@ export default function NewRequestPage() {
       return
     }
 
-    toast.success('Request posted. Verified partners nearby can see it now.')
+    toast.success('Request posted. Verified helpers nearby can see it now.')
     navigate('/app/requests')
   }
 
   return (
     <>
       <PageTitle
-        title="New care request"
-        subtitle="The more specific you are, the better the match and the fewer the phone calls."
+        title="Post a task"
+        subtitle="The more specific you are, the faster a local helper accepts it — and the fewer phone calls you get."
       />
 
       <form onSubmit={handleSubmit} className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
@@ -136,32 +137,30 @@ export default function NewRequestPage() {
             <h2 className="text-[1.25rem]">What do you need?</h2>
 
             <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
-              {SERVICES.filter((service) => service.slug !== 'emergency').map(
-                (service) => (
-                  <button
-                    key={service.slug}
-                    type="button"
-                    onClick={() => {
-                      setCategory(service.name)
-                      setBudget(String(service.from))
-                    }}
-                    aria-pressed={category === service.name}
-                    className={cn(
-                      'rounded-xl border p-3.5 text-left transition-all',
-                      category === service.name
-                        ? 'border-teal-600 bg-teal-50 ring-2 ring-teal-600/20'
-                        : 'border-sand bg-white hover:border-teal-300'
-                    )}
-                  >
-                    <span className="block text-[.92rem] font-semibold text-ink">
-                      {service.name}
-                    </span>
-                    <span className="block text-[.78rem] text-ink-muted">
-                      from {inr(service.from)} · {service.duration}
-                    </span>
-                  </button>
-                )
-              )}
+              {TASKS.filter((task) => task.slug !== 'emergency').map((task) => (
+                <button
+                  key={task.slug}
+                  type="button"
+                  onClick={() => {
+                    setCategory(task.name)
+                    setBudget(String(task.low))
+                  }}
+                  aria-pressed={category === task.name}
+                  className={cn(
+                    'rounded-xl border p-3.5 text-left transition-all',
+                    category === task.name
+                      ? 'border-teal-600 bg-teal-50 ring-2 ring-teal-600/20'
+                      : 'border-sand bg-white hover:border-teal-300'
+                  )}
+                >
+                  <span className="block text-[.92rem] font-semibold text-ink">
+                    {task.name}
+                  </span>
+                  <span className="block text-[.78rem] text-ink-muted">
+                    {inr(task.low)}–{inr(task.high)} · {task.duration}
+                  </span>
+                </button>
+              ))}
             </div>
           </Card>
 
@@ -174,7 +173,7 @@ export default function NewRequestPage() {
               value={title}
               onChange={(event) => setTitle(event.target.value)}
               placeholder="Cardiology follow-up at Manipal, Old Airport Road"
-              hint="What a partner will see first."
+              hint="What a helper will see first."
             />
 
             <Textarea
@@ -286,30 +285,33 @@ export default function NewRequestPage() {
                 onChange={(event) => setBudget(event.target.value)}
                 placeholder="799"
                 hint={
-                  selected && selected.from > 0
-                    ? `Floor for this service is ${inr(selected.from)}.`
+                  selected && selected.low > 0
+                    ? `Families usually post ${inr(selected.low)}–${inr(selected.high)} for this.`
                     : undefined
                 }
               />
             </div>
             <div className="mt-5 space-y-2 border-t border-sand pt-4 text-[.86rem]">
               <div className="flex justify-between text-ink-soft">
-                <span>Care Partner receives (68%)</span>
+                <span>The helper receives</span>
                 <span className="font-semibold text-ink">
-                  {inr(Number(budget || 0) * 0.68)}
+                  {inr(Number(budget || 0))}
                 </span>
               </div>
               <div className="flex justify-between text-ink-soft">
-                <span>Platform, verification & insurance</span>
-                <span className="font-semibold text-ink">
-                  {inr(Number(budget || 0) * 0.32)}
-                </span>
+                <span>ElderAssist fee</span>
+                <span className="font-semibold text-ink">{inr(0)}</span>
+              </div>
+              <div className="flex justify-between text-ink-soft">
+                <span>Materials &amp; purchases</span>
+                <span className="font-semibold text-ink">At cost, on the bill</span>
               </div>
             </div>
             <p className="mt-4 flex gap-2 rounded-xl bg-teal-50 p-3.5 text-[.83rem] leading-relaxed text-teal-800">
               <Info size={15} className="mt-0.5 shrink-0" />
-              You are charged only after the visit closes with photographs, a
-              receipt and a written note.
+              Nothing is charged until the task is marked complete. Set the
+              amount you think the job is worth — a task nobody accepts usually
+              just needs a higher one.
             </p>
           </Card>
 

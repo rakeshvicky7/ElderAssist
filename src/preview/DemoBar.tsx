@@ -71,7 +71,7 @@ export default function DemoBar() {
                 : 'border border-cream/20 hover:bg-cream/10'
             }`}
           >
-            Care Partner app
+            Helper app
           </button>
           <button
             onClick={() => setOpen(false)}

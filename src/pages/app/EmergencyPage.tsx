@@ -97,7 +97,7 @@ export default function EmergencyPage() {
     }
     setOpen(false)
     setForm({ ...form, notes: '' })
-    toast.success('Alert raised. Verified partners nearby are being notified.')
+    toast.success('Alert raised. Verified helpers nearby are being notified.')
     void load()
   }
 
@@ -122,7 +122,7 @@ export default function EmergencyPage() {
         subtitle={
           role === 'helper'
             ? 'Active alerts from families near you. This board updates live — no need to refresh.'
-            : 'Raise an alert and every verified partner near your parent is notified, along with your emergency contacts.'
+            : 'Raise an alert and every verified helper near your parent is notified, along with your emergency contacts.'
         }
       />
 
@@ -259,7 +259,7 @@ export default function EmergencyPage() {
         open={open}
         onClose={() => setOpen(false)}
         title="Raise an emergency alert"
-        description="This notifies every verified partner near the address and every emergency contact on your parent's file."
+        description="This notifies every verified helper near the address and every emergency contact on your parent's file."
       >
         <form onSubmit={submit} className="space-y-5">
           {elders.length > 0 ? (

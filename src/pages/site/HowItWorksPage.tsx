@@ -1,12 +1,12 @@
 import {
   ArrowRight,
-  CalendarPlus,
+  Bell,
   CreditCard,
   Eye,
   FileCheck2,
-  HeartPulse,
+  HandCoins,
   PhoneCall,
-  Radar,
+  Search,
   UserCheck,
   UserPlus,
 } from 'lucide-react'
@@ -19,45 +19,45 @@ import CareCardMock from '../../components/site/CareCardMock'
 const steps = [
   {
     icon: UserPlus,
-    title: 'Register in five minutes',
-    body: 'You create the account, not your parent. Name, city, phone. That is the whole of it.',
+    title: 'Register in a few minutes',
+    body: 'You create the account, not your parent. Name, phone, city — and whether you are here as a family member or a helper.',
     detail:
-      'Registration asks whether you are a family member or a prospective Care Partner, because the two experiences of the product share almost nothing.',
-  },
-  {
-    icon: HeartPulse,
-    title: 'Build the parent profile once',
-    body: 'Address, age, blood group, conditions, current medication, preferred hospital, emergency contacts in priority order.',
-    detail:
-      'This is the file a partner or paramedic sees in an emergency. It is encrypted, visible only to you and to whoever is actively on a visit, and revoked the moment the visit closes.',
-  },
-  {
-    icon: CalendarPlus,
-    title: 'Request a service',
-    body: 'Choose the category, set date and time, add a note and a budget. Or make it recurring.',
-    detail:
-      'Recurring requests are how the platform stops being something you have to remember. Monthly ration, quarterly check-up, annual life certificate — set once, raised automatically.',
-  },
-  {
-    icon: Radar,
-    title: 'Matching, not broadcasting',
-    body: 'The request goes to verified partners near that pin code with the right training and availability.',
-    detail:
-      'You see the partner’s photograph, verification status, rating and completed-visit count before confirming. Your parent may decline any partner without giving a reason, and it never counts against them.',
-  },
-  {
-    icon: Eye,
-    title: 'Watch it happen',
-    body: 'Live status, in-app chat, and a timeline that updates as the visit progresses.',
-    detail:
-      'The partner opens the visit at the location and closes it there. Both are timestamped and geo-stamped, so the record is not a matter of anyone’s word.',
+      'The two roles share almost nothing. Choosing one at registration decides which dashboard, which navigation and which records you can reach for the rest of the time you use the app.',
   },
   {
     icon: FileCheck2,
-    title: 'Evidence, then billing',
-    body: 'Photographs, itemised receipts and a written note in plain English. Then the visit is charged.',
+    title: 'Build the elder profile once',
+    body: 'Address, age, blood group, medical conditions, emergency contact, preferred hospital.',
     detail:
-      'No evidence, no bill. Every month you can export a PDF care report — visits, spend, vitals recorded, concerns raised — which is also the document families use in conversations with doctors.',
+      'This is reference information for whoever turns up — not a medical record. A helper sees it only for the task they have accepted, and loses access when it closes.',
+  },
+  {
+    icon: HandCoins,
+    title: 'Post the task, with a budget',
+    body: 'Title, category, description, the address, what you are willing to pay, and a photo if it helps.',
+    detail:
+      'The amount is yours to set. Be specific in the description — access to the building, who is at home, what to bring back. A vague task takes longer to get accepted than a low-paying one.',
+  },
+  {
+    icon: Search,
+    title: 'Local helpers see it immediately',
+    body: 'It appears on the Available Tasks page of every helper in that area the moment you post it.',
+    detail:
+      'They can search, filter by category and sort by budget. You see the profile, ID verification, completed-task count and rating of whoever accepts, and your parent can decline anyone at the door.',
+  },
+  {
+    icon: UserCheck,
+    title: 'One helper, assigned and recorded',
+    body: 'Accepting assigns the task to exactly one person, with their identity and the time stamped on it.',
+    detail:
+      'It leaves the open pool at that moment, so two people cannot turn up for the same job — and nobody can quietly hand it to someone else.',
+  },
+  {
+    icon: Eye,
+    title: 'Watch it close from wherever you are',
+    body: 'Open, accepted, completed — with a notification at each change and no page refresh needed.',
+    detail:
+      'Photographs and bills attach to the task, so the record is not a matter of anyone’s word. When it closes you rate the helper, which is what keeps the pool honest for the next family.',
   },
 ]
 
@@ -67,7 +67,7 @@ export default function HowItWorksPage() {
       <PageHero
         eyebrow="How it works"
         title="You do the arranging. Your parent only has to open the door."
-        body="The hardest constraint in this product is that the person receiving the care is often the person least willing to learn a new app. Everything below is designed around that."
+        body="The hardest constraint in this product is that the person receiving the help is often the person least willing to learn a new app. Everything below is designed around that."
       >
         <Button to="/register" size="lg">
           Start now <ArrowRight size={18} />
@@ -127,18 +127,18 @@ export default function HowItWorksPage() {
           {[
             [
               PhoneCall,
-              'A phone call, in their language',
-              'Every booking is confirmed by voice in Hindi, Kannada, Tamil, Telugu, Malayalam, Marathi, Bengali or English before anyone arrives.',
+              'A phone call, before anyone arrives',
+              'They are told who is coming, what for, and roughly when. If they would rather not have that person in the house, they say so and the task goes back to the pool.',
             ],
             [
               CreditCard,
-              'A card by the landline',
-              'A printed card with the Care Manager’s direct number and a large-print SOS number. That is the entire interface they need.',
+              'Nothing to install, nothing to pay',
+              'They do not need an account. The elder profile you create is what a helper reads, and you are the one who settles the amount.',
             ],
             [
-              UserCheck,
-              'The same face, where possible',
-              'On Care Complete a preferred partner is assigned, so the person at the door is someone they already know by name.',
+              Bell,
+              'Someone they start to recognise',
+              'The same helpers work the same neighbourhoods. Over a few months the person at the door stops being a stranger — which is the part families say matters most.',
             ],
           ].map(([Icon, title, body], index) => {
             const Component = Icon as typeof PhoneCall
@@ -159,6 +159,20 @@ export default function HowItWorksPage() {
               </div>
             )
           })}
+        </div>
+      </Section>
+
+      <Section tone="white">
+        <SectionHead
+          eyebrow="The other side of the same screen"
+          title="And if you are the one doing the task"
+          body="The helper's app is a different product built from the same data: a list of open tasks near you, the ones you have accepted, and what you have completed."
+          align="center"
+        />
+        <div className="mx-auto mt-12 max-w-3xl">
+          <Button to="/helpers" size="lg" className="mx-auto flex w-fit">
+            See how helpers earn <ArrowRight size={18} />
+          </Button>
         </div>
       </Section>
     </>

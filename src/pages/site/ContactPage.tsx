@@ -16,7 +16,7 @@ export default function ContactPage() {
       <PageHero
         eyebrow="Contact"
         title="Talk to a person, not a chatbot"
-        body="The care desk is staffed 24 hours a day, every day, in eight languages. If your parent needs something now, call — do not fill in a form."
+        body="A small team, and a real person answers. If something is urgent at your parent's house, call rather than filling in a form."
       />
 
       <Section>
@@ -25,24 +25,24 @@ export default function ContactPage() {
             {[
               [
                 Phone,
-                'Care desk — 24/7',
+                'Support line',
                 '1800 000 000',
                 'tel:1800000000',
-                'For anything urgent, including emergencies in progress.',
+                'For anything urgent, including a task going wrong right now.',
               ],
               [
                 Mail,
                 'Families',
                 'care@elderassist.in',
                 'mailto:care@elderassist.in',
-                'Account questions, billing, plan changes. Replies within 4 working hours.',
+                'Account questions, a task that went wrong, anything about the platform.',
               ],
               [
                 MessageSquare,
-                'Care Partner support',
-                'partners@elderassist.in',
-                'mailto:partners@elderassist.in',
-                'Applications, payouts, training and disputes.',
+                'helper support',
+                'helpers@elderassist.in',
+                'mailto:helpers@elderassist.in',
+                'Registering, verification, payments and disputes.',
               ],
               [
                 Building2,
@@ -129,10 +129,10 @@ export default function ContactPage() {
                 <Input label="Phone (with country code)" name="phone" placeholder="+1 415 555 0134" />
                 <Select label="I am writing as" name="topic" defaultValue="family">
                   <option value="family">A family member</option>
-                  <option value="partner">A prospective Care Partner</option>
+                  <option value="helper">Someone who wants to work as a helper</option>
                   <option value="investor">An investor</option>
                   <option value="press">Press</option>
-                  <option value="partnership">A partnership enquiry</option>
+                  <option value="helpership">A helpership enquiry</option>
                 </Select>
               </div>
               <Select label="Which city are your parents in?" name="city" defaultValue="">

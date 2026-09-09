@@ -49,14 +49,14 @@ export default function AuthLayout({
           <div>
             <p className="eyebrow text-marigold-300">Why families choose us</p>
             <h2 className="mt-4 max-w-md text-[2.4rem] leading-[1.1] text-cream">
-              Someone reliable, twenty minutes from their door.
+              Post the job. Someone nearby does it.
             </h2>
             <ul className="mt-10 space-y-4">
               {[
-                'Five verification checks before a first booking',
-                'Photographs, receipts and a written note on every visit',
-                'Emergency dispatch in a median of 12 minutes',
-                'A monthly care report you can take to their doctor',
+                'Local students, job-seekers and tradespeople — ID verified',
+                'You name the budget; no subscription, no joining fee',
+                'Repairs, errands, hospital company and urgent help',
+                'Live task updates, so you can see what actually happened',
               ].map((item) => (
                 <li
                   key={item}
@@ -75,8 +75,8 @@ export default function AuthLayout({
           <div className="max-w-md rounded-[22px] border border-cream/15 bg-cream/[.07] p-7 backdrop-blur-sm">
             <Quote size={22} className="text-marigold-300" />
             <p className="mt-3 font-display text-[1.25rem] leading-snug text-cream">
-              The goal is not to replace a daughter. It is to make sure that
-              when she cannot be there, somebody trustworthy is.
+              This cannot replace a child in a parent's life. It can be the
+              thing you rely on when something small goes wrong.
             </p>
             <p className="mt-3 text-[.85rem] text-cream/55">
               Our founding principle

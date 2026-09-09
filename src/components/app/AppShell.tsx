@@ -26,21 +26,21 @@ import { cn } from '../../lib/cn'
 import { useScrollTop } from '../../hooks/useReveal'
 
 const familyNav = [
-  { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/app/requests/new', label: 'New request', icon: CalendarPlus },
-  { to: '/app/requests', label: 'My requests', icon: ClipboardList },
-  { to: '/app/elders', label: 'My parents', icon: Users },
-  { to: '/app/wallet', label: 'Care wallet', icon: Wallet },
+  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/app/requests/new', label: 'Post task', icon: CalendarPlus },
+  { to: '/app/requests', label: 'Posted tasks', icon: ClipboardList },
+  { to: '/app/elders', label: 'Elders', icon: Users },
+  { to: '/app/wallet', label: 'Payments', icon: Wallet },
   { to: '/app/emergency', label: 'Emergency', icon: Siren, alert: true },
 ]
 
 const helperNav = [
-  { to: '/app', label: 'Overview', icon: LayoutDashboard, end: true },
-  { to: '/app/available', label: 'Find work', icon: Compass },
-  { to: '/app/assigned', label: 'My visits', icon: ClipboardList },
-  { to: '/app/completed', label: 'Completed', icon: CheckCircle2 },
+  { to: '/app', label: 'Dashboard', icon: LayoutDashboard, end: true },
+  { to: '/app/available', label: 'Available tasks', icon: Compass },
+  { to: '/app/assigned', label: 'Accepted tasks', icon: ClipboardList },
+  { to: '/app/completed', label: 'Completed tasks', icon: CheckCircle2 },
   { to: '/app/earnings', label: 'Earnings', icon: Wallet },
-  { to: '/app/emergency', label: 'SOS board', icon: Siren, alert: true },
+  { to: '/app/emergency', label: 'Emergency alerts', icon: Siren, alert: true },
 ]
 
 export default function AppShell() {
@@ -95,7 +95,7 @@ export default function AppShell() {
       </div>
 
       <p className="px-5 pb-2 pt-3 text-[.65rem] font-bold uppercase tracking-[.16em] text-ink-muted">
-        {role === 'helper' ? 'Care Partner' : 'Family'}
+        {role === 'helper' ? 'Helper' : 'Family member'}
       </p>
 
       <nav className="flex-1 space-y-1 px-3">
@@ -235,7 +235,7 @@ export default function AppShell() {
                     {profile?.full_name ?? 'Your account'}
                   </span>
                   <span className="block text-[.72rem] leading-tight text-ink-muted">
-                    {role === 'helper' ? 'Care Partner' : 'Family member'}
+                    {role === 'helper' ? 'Helper' : 'Family member'}
                     {profile?.city ? ` · ${profile.city}` : ''}
                   </span>
                 </span>

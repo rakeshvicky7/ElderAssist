@@ -23,25 +23,25 @@ export const PROFILES: Record<string, Record<string, unknown>> = {
   },
   [HELPER_ID]: {
     id: HELPER_ID,
-    full_name: 'Sunitha Kamath',
+    full_name: 'Manjunath Kumar',
     phone: '+91 98450 11223',
     city: 'Bengaluru',
     role: 'helper',
-    bio: 'Three years supporting elderly residents in Jayanagar. Comfortable with hospital visits and wheelchair assistance.',
+    bio: 'Plumber and general repairs, working in Jayanagar and JP Nagar. Also take errands and hospital trips when I am free.',
     languages: 'Kannada, English, Hindi',
     verification_status: 'verified',
-    rating: 4.9,
-    completed_count: 412,
+    rating: 4.8,
+    completed_count: 63,
   },
 }
 
 const TITLES: Array<[string, string, number, string]> = [
-  ['Cardiology follow-up at Manipal, Old Airport Road', 'Hospital & doctor visits', 799, 'Appointment is at 11:00 with Dr. Nair. Appa uses a walking stick and will need help with the stairs at the entrance. Please photograph the prescription and the next appointment slip before leaving.'],
-  ['Monthly blood-pressure medicines refill', 'Medicines & refills', 249, 'Telmisartan 40mg and the calcium tablets. The old strip is on the kitchen shelf — please check the dose against it before buying.'],
-  ['Monthly ration and vegetables', 'Groceries & essentials', 299, 'Amma will give you the list. Please book the gas cylinder at the same time and photograph the bill.'],
-  ['Tea and a walk in Lalbagh', 'Companionship visits', 299, 'No errand — Appa has not been out of the house in nine days. An hour is plenty. He likes the west gate entrance.'],
-  ['Electricity bill and passbook update', 'Bills, bank & post office', 349, 'BESCOM bill is due on the 12th. Passbook is in the second drawer; Canara Bank, 4th Block branch.'],
-  ['Kitchen tap leaking — needs a plumber', 'Home repairs & upkeep', 399, 'Please stay in the house while the work is done and settle the payment from the care wallet. Do not leave them alone in the flat.'],
+  ['Kitchen tap leaking since Sunday', 'Plumbing', 600, 'Amma cannot turn it off fully and it is running all night. Please look at the bathroom flush too while you are there. Budget is for your time — parts on the bill.'],
+  ['Collect BP medicines from Apollo Pharmacy', 'Medicine pickup', 200, 'Telmisartan 40mg and the calcium tablets. The old strip is on the kitchen shelf — please check the dose against it before buying, and photograph the bill.'],
+  ['Ceiling fan in the bedroom has stopped', 'Electrical repairs', 450, 'It was making a noise for a week and then stopped. Appa should not be climbing anything — please bring a ladder.'],
+  ['Go with Appa to his eye check-up', 'Hospital companion', 700, 'Appointment at 11:00 at Sankara Eye Hospital. He uses a walking stick and will need help at the entrance steps. Please write down what the doctor says.'],
+  ['Pay the electricity bill and update passbook', 'Bill payments & banking', 300, 'Bill is due on the 12th. Passbook is in the second drawer — Canara Bank, 4th Block branch. Amma cannot stand in a queue that long.'],
+  ['Book a gas cylinder and carry it up', 'Gas cylinder & heavy items', 250, 'Second floor, no lift. Booking number is on the fridge. Please do not let Amma try to carry it herself.'],
 ]
 
 export const TASKS = Array.from({ length: 15 }).map((_, i) => {
@@ -67,7 +67,7 @@ export const TASKS = Array.from({ length: 15 }).map((_, i) => {
     cancelled_at: null,
     completion_note:
       status === 'completed'
-        ? 'Reached at 10:05, checked in at 10:31. Doctor advised no change in medication. BP 128/82, weight steady. Next review in six weeks — I have added it to the calendar. Prescription and appointment slip photographed and uploaded. Dropped home at 12:40; he had lunch before I left.'
+        ? 'Reached at 10:05. Replaced the washer and the spindle; the flush needed a new float valve as well. Parts came to ₹140 — bill photographed and attached. Checked both taps before leaving and showed Amma how to shut the mains if it happens again.'
         : null,
     completion_photo_url: null,
     final_amount: status === 'completed' ? budget : null,
@@ -124,11 +124,11 @@ export const NOTIFICATIONS = [
 
 export const WALLET = [
   { id: 1, user_id: FAMILY_ID, amount: 5000, kind: 'topup',  description: 'Wallet top-up · ₹5,000', task_id: null, created_at: ago(34) },
-  { id: 2, user_id: FAMILY_ID, amount: 799,  kind: 'charge', description: 'Hospital escort · Manipal, Old Airport Road', task_id: 1, created_at: ago(29) },
-  { id: 3, user_id: FAMILY_ID, amount: 249,  kind: 'charge', description: 'Medicines & refills · Telmisartan 40mg', task_id: 2, created_at: ago(22) },
-  { id: 4, user_id: FAMILY_ID, amount: 299,  kind: 'charge', description: 'Groceries & essentials · monthly ration', task_id: 3, created_at: ago(15) },
+  { id: 2, user_id: FAMILY_ID, amount: 799,  kind: 'charge', description: 'Plumbing · kitchen tap and bathroom flush', task_id: 1, created_at: ago(29) },
+  { id: 3, user_id: FAMILY_ID, amount: 249,  kind: 'charge', description: 'Medicine pickup · Telmisartan 40mg', task_id: 2, created_at: ago(22) },
+  { id: 4, user_id: FAMILY_ID, amount: 299,  kind: 'charge', description: 'Electrical repairs · bedroom ceiling fan', task_id: 3, created_at: ago(15) },
   { id: 5, user_id: FAMILY_ID, amount: 2500, kind: 'topup',  description: 'Wallet top-up · ₹2,500', task_id: null, created_at: ago(9) },
-  { id: 6, user_id: FAMILY_ID, amount: 349,  kind: 'charge', description: 'Bills, bank & post office', task_id: 5, created_at: ago(3) },
+  { id: 6, user_id: FAMILY_ID, amount: 349,  kind: 'charge', description: 'Bill payments · BESCOM and passbook', task_id: 5, created_at: ago(3) },
 ]
 
 export const ALERTS = [

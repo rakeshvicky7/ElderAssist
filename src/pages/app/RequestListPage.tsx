@@ -24,7 +24,7 @@ import {
   updateTask,
 } from '../../lib/api'
 import { parseBudget } from '../../lib/format'
-import { SERVICES } from '../../data/content'
+import { TASKS } from '../../data/content'
 import type { TaskRecord } from '../../types/app'
 import { cn } from '../../lib/cn'
 
@@ -35,35 +35,35 @@ const config: Record<
   { title: string; subtitle: string; empty: [string, string] }
 > = {
   family: {
-    title: 'My requests',
+    title: 'Posted tasks',
     subtitle:
-      'Everything you have asked for, and where each one has got to.',
+      'Everything you have posted, and where each one has got to.',
     empty: [
-      'No requests yet',
-      'Post your first one — it takes under two minutes and you are not charged until a visit closes.',
+      'No tasks yet',
+      'Post your first one — it takes under two minutes and nothing is charged until a helper completes it.',
     ],
   },
   available: {
-    title: 'Find work',
+    title: 'Available tasks',
     subtitle:
-      'Open requests from families near you. Accepting one assigns it to you immediately.',
+      'Open tasks posted by families near you. Accepting one assigns it to you immediately.',
     empty: [
       'Nothing open right now',
-      'New requests appear here the moment a family posts one — this page updates live, so you can leave it open.',
+      'New tasks appear here the moment a family posts one — this page updates live, so you can leave it open.',
     ],
   },
   assigned: {
-    title: 'My visits',
-    subtitle: 'Requests assigned to you. Update the status as you go.',
+    title: 'Accepted tasks',
+    subtitle: 'Tasks assigned to you. Update the status as you go.',
     empty: [
-      'No visits assigned',
-      'Accept an open request and it will appear here.',
+      'No tasks assigned',
+      'Accept an open task and it will appear here.',
     ],
   },
   completed: {
-    title: 'Completed',
-    subtitle: 'Closed visits, with their evidence and rating.',
-    empty: ['Nothing completed yet', 'Completed visits are archived here.'],
+    title: 'Completed tasks',
+    subtitle: 'Closed tasks, with their notes, bills and rating.',
+    empty: ['Nothing completed yet', 'Completed tasks are archived here.'],
   },
 }
 
@@ -164,7 +164,7 @@ export default function RequestListPage({ mode }: { mode: Mode }) {
 
     await notify(
       task.user_id,
-      `${profile?.full_name ?? 'A Care Partner'} accepted your request "${task.title}".`,
+      `${profile?.full_name ?? 'A helper'} accepted your request "${task.title}".`,
       task.id
     )
     toast.success('Accepted. The family has been notified.')
@@ -190,7 +190,7 @@ export default function RequestListPage({ mode }: { mode: Mode }) {
       status === 'completed'
         ? `Your request "${task.title}" has been completed.`
         : status === 'en-route'
-          ? `Your Care Partner is on the way for "${task.title}".`
+          ? `Your helper is on the way for "${task.title}".`
           : `Work has started on "${task.title}".`
 
     await notify(task.user_id, message, task.id)
@@ -223,7 +223,7 @@ export default function RequestListPage({ mode }: { mode: Mode }) {
         action={
           role === 'family_member' ? (
             <Button to="/app/requests/new">
-              <CalendarPlus size={17} /> New request
+              <CalendarPlus size={17} /> Post task
             </Button>
           ) : undefined
         }
@@ -250,9 +250,9 @@ export default function RequestListPage({ mode }: { mode: Mode }) {
               className="rounded-xl border border-sand bg-white px-4 py-3 text-[.9rem] font-medium focus:border-teal-400 focus:outline-none focus:ring-4 focus:ring-teal-100"
             >
               <option value="all">All categories</option>
-              {SERVICES.map((service) => (
-                <option key={service.slug} value={service.name}>
-                  {service.name}
+              {TASKS.map((task) => (
+                <option key={task.slug} value={task.name}>
+                  {task.name}
                 </option>
               ))}
             </select>
@@ -303,7 +303,7 @@ export default function RequestListPage({ mode }: { mode: Mode }) {
           }
           title={settings.empty[0]}
           body={settings.empty[1]}
-          actionLabel={role === 'family_member' ? 'Create a request' : undefined}
+          actionLabel={role === 'family_member' ? 'Post a task' : undefined}
           actionTo={role === 'family_member' ? '/app/requests/new' : undefined}
         />
       ) : (

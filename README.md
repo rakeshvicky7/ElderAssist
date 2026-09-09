@@ -1,6 +1,6 @@
 # ElderAssist
 
-*Verified local care for elderly parents in India, booked from anywhere in the world*
+*A local task marketplace for the elderly parents of people who moved away*
 
 ![React](https://img.shields.io/badge/React-19-blue)
 ![TypeScript](https://img.shields.io/badge/TypeScript-6-blue)
@@ -11,47 +11,67 @@
 
 ---
 
-## What this is
+## The idea
 
-Migration and population ageing have produced a large and growing category of
-Indian household in which an elderly parent lives independently while an adult
-child resides in another city or country. The small, practical needs that arise
-— collecting prescribed medicines, attending a hospital appointment with a
-companion, renewing a life certificate, arranging a household repair — are met,
-if at all, through informal networks of relatives and neighbours that offer
-neither reliability nor visibility.
+Migration has separated a generation of Indian parents from their children.
+About 35 million Indians live outside the country, and more than a third of the
+population has moved to a metropolitan city. The parents mostly stayed. What
+stayed with them are the ordinary jobs a family used to absorb without noticing:
+the fan that stopped working, the medicines that need collecting, the form that
+must be submitted in person, the hospital appointment nobody should attend alone.
 
-ElderAssist converts that unreliable informal arrangement into a **recorded,
-observable and accountable** one, while directing paid work to people living in
-the same locality as the elders they serve.
+The usual answer is relatives and neighbours, which is unreliable and costs a
+favour every time. The organised platforms each solve one standardised
+transaction — Urban Company sends a cleaner, Swiggy brings food, Pharmeasy
+delivers medicine — and none of them will collect a document from a government
+counter, wait in the house while an electrician works, or sit with your father
+through a scan.
 
-Two products in one codebase:
+**Building a company that employs caregivers does not fix this.** These jobs
+arise a few times a month, in hundreds of different towns. Paying salaries
+against demand that sporadic would cost far more than any family would pay.
 
-| Surface | Route prefix | Purpose |
-|---|---|---|
-| Marketing site | `/`, `/services`, `/pricing`, `/trust`, `/partners`, `/investors`, `/about`, `/contact` | Acquisition for families and Care Partners; the market and business case for investors |
-| Product | `/app/*` | The authenticated two-sided application |
+The second half of the problem is the answer to the first. Youth unemployment in
+India is 9.9% nationally and 13.6% among urban youth, and short-duration,
+flexible work barely exists as a category. Students, tradespeople and people
+between jobs are looking for exactly this kind of work, in exactly the localities
+where it is needed.
 
-> **Provenance.** This began as a Master's Software Engineering dissertation
-> prototype. That version is preserved on the `main` branch, limitations and
-> all. This branch is the commercial platform built from it.
+So the gap is **twofold and symmetrical**: verified local demand for elder
+assistance does not meet available local labour, because nothing mediates
+between them. ElderAssist is that mediating layer — a place where a family
+posts a bounded, paid task and a nearby helper picks it up.
+
+> ElderAssist is not a substitute for a child's presence. Its intent is narrower
+> and more defensible: to convert an unreliable informal arrangement into a
+> recorded, observable and accountable one, while directing paid work to people
+> in the same locality.
+
+### What it is not
+
+| Not | Because |
+|---|---|
+| A care agency with employed staff | The demand is too sporadic and too dispersed to pay salaries against. That is the whole economic argument. |
+| A subscription service | You pay for a task when it is done. There is no plan, no monthly fee, no joining fee, on either side. |
+| A clinical or nursing service | Helpers collect medicines and accompany people. They do not administer medication, dress wounds or give medical opinions. |
+| A background-check company | Helpers verify a government photo ID. Third-party criminal-record checks are the top item on the roadmap, and the site says so rather than implying otherwise. |
 
 ---
 
-## Product
+## The two roles
 
-### Two roles, structurally distinct
+Assigned at registration and structurally distinct — each has its own dashboard,
+navigation and permitted pages.
 
-**Family member** — registers parent profiles, posts care requests carrying a
-category, description, address, schedule, budget, priority and recurrence,
-watches each request advance, holds a prepaid care wallet, rates completed
-visits, and raises emergency alerts.
+**Family member** — creates elder profiles, posts tasks carrying a title,
+category, description, location, budget and optional photograph, follows each
+one to completion, raises emergency alerts and rates the helper afterwards.
 
-**Care Partner** — browses the pool of open requests, filters and sorts it,
-accepts one, moves it through the visit lifecycle, and tracks earnings at a 68%
-share of every completed booking.
+**Helper** — a local student, job-seeker or tradesperson. Browses open tasks,
+searches, filters and sorts them, accepts one, moves it through the lifecycle and
+completes it.
 
-### The visit lifecycle
+### The task lifecycle
 
 ```
 open ──▶ accepted ──▶ en-route ──▶ in-progress ──▶ completed
@@ -59,48 +79,63 @@ open ──▶ accepted ──▶ en-route ──▶ in-progress ──▶ compl
   └────▶ cancelled
 ```
 
-Exactly one partner is assigned on acceptance. The acceptance write is
-conditional on the row still being `open`, so two partners cannot take the same
-request. Every transition is timestamped and notifies the counterparty.
+Exactly one helper is assigned on acceptance. The write is conditional on the row
+still being `open`, so two helpers cannot take the same task. Every transition is
+timestamped and notifies the other party without a page refresh.
 
-### Feature set
+### Task taxonomy
+
+Fourteen categories, grouped by the three cases in the problem analysis:
+
+| Group | Examples |
+|---|---|
+| Repairs & maintenance | Plumbing, electrical, appliance repair, house repairs & carpentry, vehicle service |
+| Pickups & errands | Medicines, groceries, documents & paperwork, bill payments, gas cylinder & heavy items |
+| Going somewhere with them | Hospital companion, bank & office companion, station & airport help, phone & device help |
+| Urgent | Emergency assistance, broadcast to every available helper in the area |
+
+### Pricing
+
+The family names the amount when posting; the helper accepts it or does not. For
+repairs where the cost depends on what is actually wrong, the helper inspects and
+the amount is agreed before work starts. Materials are reimbursed at cost against
+a photographed bill. The platform currently takes nothing — a 10–15% commission
+on completed tasks is the model being tested, and the site presents it as such.
+
+---
+
+## Feature set
 
 | Capability | Notes |
 |---|---|
 | Registration, login, session persistence, role-based routing | Supabase Auth, JWT |
 | Addressable URLs for every view | `react-router-dom`; bookmarkable and shareable |
-| Family and Care Partner dashboards | Live counts, six-month spend/earnings chart, category breakdown |
-| Request creation | Category, schedule, recurrence, priority, elder linkage, photo upload, price-floor validation, fee split shown before posting |
-| Search, category filter, four sort orders | Client-side over a scoped query |
-| Full request lifecycle with conditional accept | Prevents double assignment |
+| Family and helper dashboards | Live counts, six-month spend/earnings chart, category breakdown |
+| Post a task | Category picker, schedule, recurrence, priority, elder linkage, photo upload, budget guidance from observed ranges |
+| Full lifecycle with conditional accept | Prevents double assignment |
 | Live propagation | Realtime channels on `tasks`, `notifications` and `emergency_alerts` |
-| Parent profiles — full CRUD | Create, edit and delete; blood group, conditions, medication, mobility, languages, preferred hospital, emergency contacts |
-| Ratings and reviews | Written back to the partner's aggregate rating by database trigger |
-| Care wallet | Ledger of top-ups and charges; helper-side earnings view |
-| Emergency SOS | Raise, dispatch, resolve; live board for partners |
+| Elder profiles — full CRUD | Blood group, conditions, medication, mobility, languages, preferred hospital, emergency contacts |
+| Ratings and reviews | Written back to the helper's aggregate by database trigger |
+| Payments view | Ledger of balance top-ups and settlements; helper-side earnings |
+| Emergency alerts | Raise, broadcast, resolve; live board for helpers |
 | Notifications | Live, with unread badge, per-item and bulk mark-as-read |
-| Printable request record | Print stylesheet; "save as PDF" from any request |
+| Printable task record | Print stylesheet; "save as PDF" from any task |
 | Accessibility | 17px base, `prefers-reduced-motion` honoured, visible focus rings, skip link, labelled controls |
 
-### What changed from the prototype
-
-Every documented limitation of the dissertation version is addressed:
+### What changed from the dissertation prototype
 
 | Prototype limitation | Now |
 |---|---|
-| Emergency alerts not live | `emergency_alerts` added to the realtime publication and subscribed |
-| Notifications read-only, never sent to helpers, `read` never written | Live channel, mark-as-read (single and bulk), sent to both parties on every transition |
-| Write results discarded — rejected writes failed silently | All data access goes through `src/lib/api.ts`, which returns `{ data, error }`; callers surface the error |
+| Emergency alerts not live | Added to the realtime publication and subscribed |
+| Notifications read-only, never sent to helpers, `read` never written | Live channel, mark-as-read, sent to both parties on every transition |
+| Write results discarded — rejected writes failed silently | All data access goes through `src/lib/api.ts`, returning `{ data, error }` |
 | Elder profiles could not be edited or deleted | Full CRUD |
 | No addressable URLs | Real routing throughout |
 | Fixed-width sidebar, no mobile chrome | Responsive shell with a mobile drawer |
-| Dead context files | Removed |
-| No ratings | Ratings, reviews and a trigger-maintained partner aggregate |
-| No payments | Care wallet ledger, fee split surfaced, gateway-ready |
+| No ratings | Ratings, reviews and a trigger-maintained helper aggregate |
 
-Two limitations are unchanged and remain **open**: the `task-images` storage
-bucket is still public, and there is still no automated test suite. Both are at
-the top of the roadmap below.
+Two limitations are **unchanged and open**: the `task-images` storage bucket is
+still public, and there is still no automated test suite.
 
 ---
 
@@ -131,30 +166,19 @@ PostgreSQL — 6 tables │ RLS on every table │ triggers │ realtime publica
 
 Because no server sits between the client and the data, **client-side validation
 is advisory only**. Any rule that must genuinely hold is expressed in the
-database: ownership is enforced by row-level security keyed on `auth.uid()`, and
-status, priority and rating ranges are enforced by check constraints.
+database: ownership by row-level security keyed on `auth.uid()`, and status,
+priority and rating ranges by check constraints.
 
 ### Data model
 
 | Table | Purpose |
 |---|---|
 | `profiles` | One-to-one with the authenticated user; name, phone, city, role, languages, verification status, aggregate rating |
-| `elders` | Parent reference records owned by a family member |
-| `tasks` | Care requests; poster, assignee, lifecycle timestamps, evidence, rating |
+| `elders` | Elder reference records owned by a family member |
+| `tasks` | Posted tasks; poster, assignee, lifecycle timestamps, evidence, rating |
 | `emergency_alerts` | Urgent broadcast requests with active/resolved status |
-| `notifications` | Messages addressed to a single user, optionally linked to a request |
-| `wallet_transactions` | Care-wallet ledger |
-
-### Bundle
-
-Route-level code splitting keeps the charting library and the entire
-authenticated product out of the landing-page bundle:
-
-```
-entry (landing page)   498 kB │ gzip 147 kB
-charts (lazy)          338 kB │ gzip  99 kB   loaded on /investors and /app only
-each app route        2–33 kB │ gzip 1–11 kB
-```
+| `notifications` | Messages addressed to a single user, optionally linked to a task |
+| `wallet_transactions` | Balance and settlement ledger |
 
 ---
 
@@ -162,8 +186,7 @@ each app route        2–33 kB │ gzip 1–11 kB
 
 ### Prerequisites
 
-- Node.js 20 LTS or later
-- npm 10 or later
+- Node.js 20 LTS or later, npm 10 or later
 - A Supabase project
 
 ### Install and configure
@@ -186,29 +209,11 @@ if either is missing, rather than failing at the first query.
 
 ### Apply the database schema
 
-Files in [`db/`](db/) are applied **in numbered order** against an empty
-Supabase project:
-
-```
-01_schema.sql            tables and indexes
-02_functions.sql         helper functions
-03_trigger.sql           profile creation on sign-up
-04_policies.sql          row-level security
-05_realtime.sql          realtime publication (tasks)
-06_seed.sql              evaluation accounts
-07_platform_upgrade.sql  ← the commercial platform
-```
-
-`07_platform_upgrade.sql` is **idempotent and additive**. It extends `profiles`,
-`tasks`, `elders`, `notifications` and `emergency_alerts`, creates
-`wallet_transactions` with its policies, adds `notifications` and
-`emergency_alerts` to the realtime publication, and installs the trigger that
-maintains each partner's aggregate rating. Run it on an existing project without
-dropping anything.
-
-The application degrades gracefully against a database where `07` has not been
-applied: the wallet page says so explicitly, and profile writes fall back to the
-core columns rather than failing.
+Files in [`db/`](db/) are applied **in numbered order** against an empty Supabase
+project. `07_platform_upgrade.sql` is idempotent and additive — it can be run on
+an existing project without dropping anything. The app degrades gracefully if it
+has not been applied: the payments page says so, and profile writes fall back to
+the core columns.
 
 ### Run
 
@@ -223,47 +228,32 @@ npm run build:demo  # single-file interactive demo (see below)
 ### The standalone demo
 
 `npm run build:demo` produces **`elderassist-demo.html`** — one self-contained
-file holding the entire product: marketing site, family app and Care Partner
-app, with all CSS and JavaScript inlined. It needs no server, no database and no
-environment variables. Open it directly, email it, or drop it on any static
-host.
+file holding the entire product: marketing site, family app and helper app, with
+all CSS and JavaScript inlined. It needs no server, no database and no
+environment variables. Open it, email it, or drop it on any static host.
 
 It works because `vite.demo.config.ts` swaps `src/lib/supabase.ts` for
 `src/preview/mockSupabase.ts` — an in-memory stand-in implementing the same
 query-builder, auth, storage and realtime surface, backed by the fixtures in
-`src/preview/fixtures.ts`. Writes really mutate that in-memory store, so
-accepting a request moves it, adding a parent creates one, and rating a visit
-changes the partner's average. Nothing survives a reload, which is the point.
+`src/preview/fixtures.ts`. Writes really mutate that store, so accepting a task
+moves it out of the pool and rating one changes the helper's average. Nothing
+survives a reload, which is the point.
 
 The demo uses `HashRouter` rather than `BrowserRouter`, because a single static
-file is served from a host that knows nothing about the app's routes. A small
-`DemoBar` — present only in this build — lets a reader switch between the
-marketing site, the family app and the partner app without inventing
-credentials. Any email and password will sign you in; an address containing
-"partner" lands on the Care Partner side.
+file is served from a host that knows nothing about the app's routes. A `DemoBar`
+— present only in this build — switches between the marketing site and the two
+role dashboards without inventing credentials.
 
 **None of this touches the real application.** `vite.config.ts`, `src/main.tsx`
 and every file under `src/pages` and `src/components` are shared and unmodified;
 the demo is additive.
 
-### Run with Docker
-
-```bash
-cp .env.example .env     # then fill in your Supabase URL and anon key
-docker compose up --build
-```
-
-Available at <http://localhost:8080>. Only the frontend is containerised; the
-backend is Supabase, a managed service. This follows from the architecture
-rather than being an omission — the system has no server of its own.
-
 ### Evaluating the two roles
 
-Register two accounts — one family member, one Care Partner — and open them in
-**two independent browser sessions** (one ordinary window, one incognito). A
-single browser profile cannot hold both, and the properties that distinguish
-this system are those in which an action by one role becomes visible to the
-other, live, without a refresh.
+Register two accounts — one family member, one helper — and open them in **two
+independent browser sessions** (one ordinary window, one incognito). A single
+browser profile cannot hold both, and the properties that distinguish this system
+are those in which an action by one role becomes visible to the other, live.
 
 ---
 
@@ -271,18 +261,17 @@ other, live, without a refresh.
 
 Defined once in `src/index.css` as Tailwind 4 theme tokens.
 
-- **Palette** — deep teal (trust without the coldness of default SaaS blue),
-  marigold accent, cream ground. Chart colours live in `src/lib/chartTheme.ts`
-  and were validated against a colour-vision-deficiency checker: lightness band,
-  chroma floor, adjacent-pair CVD separation, normal-vision floor and 3:1
-  contrast against the chart surface all pass. Do not add a fourth categorical
+- **Palette** — deep teal, marigold accent, cream ground. Chart colours live in
+  `src/lib/chartTheme.ts` and were validated against a colour-vision-deficiency
+  checker: lightness band, chroma floor, adjacent-pair CVD separation,
+  normal-vision floor and 3:1 contrast all pass. Do not add a fourth categorical
   hue without re-running that check.
-- **Type** — Fraunces for display, Plus Jakarta Sans for UI, on a **17px base**.
-  One step larger than a typical SaaS product, because a meaningful share of end
-  users are over 60.
-- **Motion** — a single `IntersectionObserver` reveals sections on scroll, with
-  a scroll-driven safety sweep so fast scrolling can never leave a section
-  blank, and the whole system disabled under `prefers-reduced-motion`.
+- **Type** — Fraunces for display, Plus Jakarta Sans for UI, on a **17px base**,
+  one step larger than a typical SaaS product because a share of the end users
+  are over 60.
+- **Motion** — a single `IntersectionObserver` reveals sections on scroll, with a
+  scroll-driven safety sweep so fast scrolling never leaves a section blank, and
+  the whole system disabled under `prefers-reduced-motion`.
 
 ---
 
@@ -290,18 +279,20 @@ Defined once in `src/index.css` as Tailwind 4 theme tokens.
 
 Ordered by consequence:
 
-1. Make the `task-images` bucket private; adopt signed URLs
-2. Automated test suite — unit, and end-to-end against a seeded project
-3. Live payment gateway (Razorpay or Stripe) behind the existing wallet ledger
-4. Server-side scheduled job to materialise recurring requests
-5. Vernacular voice interface for the parent, not only the child
-6. Longitudinal care record; ABDM linkage
-7. Push and WhatsApp notification channels
-8. Partner mobile application with background location during an active visit
-9. Insurer and corporate-benefit distribution
+1. Third-party background verification, integrated rather than just ID capture
+2. Payments held on the platform until a task is marked complete
+3. An administrative role — dispute handling has no representation in the system today
+4. Make the `task-images` bucket private; adopt signed URLs
+5. Automated test suite — unit, and end-to-end against a seeded project
+6. Real users from both sides in one town before opening a second
+7. Vernacular interface and voice confirmation for the elder, not only the child
+8. Server-side job to materialise recurring tasks
+9. Diaspora payment rails so a task can be funded from the child's country
 
 ---
 
 ## Author
 
-**Rakesh Vicky** — 2026
+**Rakesh Ranjan Vejendla** — 2026
+Developed from a Master's Software Engineering project (DLMCSPSE01), IU
+Internationale Hochschule.

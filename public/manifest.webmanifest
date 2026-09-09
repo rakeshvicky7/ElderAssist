@@ -1,7 +1,7 @@
 {
-  "name": "ElderAssist — Care for parents in India",
+  "name": "ElderAssist — local help for elderly parents",
   "short_name": "ElderAssist",
-  "description": "Verified local Care Partners for elderly parents in India.",
+  "description": "Post small paid tasks for elderly parents; nearby helpers accept and complete them.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#FBF8F3",

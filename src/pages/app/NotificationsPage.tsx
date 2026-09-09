@@ -100,7 +100,7 @@ export default function NotificationsPage() {
         <EmptyState
           icon={Bell}
           title="Nothing yet"
-          body="When a partner accepts a request, starts a visit or completes one, it appears here — and on your phone."
+          body="When a helper accepts a request, starts a visit or completes one, it appears here — and on your phone."
         />
       ) : (
         <Card className="divide-y divide-sand overflow-hidden">

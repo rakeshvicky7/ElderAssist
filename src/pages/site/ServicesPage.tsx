@@ -1,92 +1,105 @@
-import { ArrowRight, Clock } from 'lucide-react'
-import { icon as lookupIcon } from '../../lib/icons'
+import { ArrowRight, Clock, TriangleAlert } from 'lucide-react'
 import PageHero from '../../components/site/PageHero'
 import { Section, SectionHead } from '../../components/site/Section'
 import Card from '../../components/ui/Card'
 import Button from '../../components/ui/Button'
 import Badge from '../../components/ui/Badge'
-import { SERVICES } from '../../data/content'
+import { icon as lookupIcon } from '../../lib/icons'
+import { TASKS, TASK_GROUPS } from '../../data/content'
 import { inr } from '../../lib/format'
+
+const ORDER = ['repairs', 'errands', 'accompany', 'urgent'] as const
 
 export default function ServicesPage() {
   return (
     <>
       <PageHero
-        eyebrow="Services"
-        title="Twelve things that need doing, and nobody left at home to do them"
-        body="Each service has a defined scope, a price floor and a mandatory evidence requirement. If the photographs, receipt and closing note are missing, the visit is not billable — that rule is what makes the rest of it trustworthy."
+        eyebrow="What you can post"
+        title="The jobs that fall between every app you already have"
+        body="Not a menu of services we sell. A list of the things families keep asking for, so you can see what a task on ElderAssist actually looks like before you write one."
       >
         <Button to="/register" size="lg">
-          Book your first visit <ArrowRight size={18} />
+          Post your first task <ArrowRight size={18} />
         </Button>
       </PageHero>
 
-      <Section>
-        <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map((service, index) => {
-            const Icon = lookupIcon(service.icon)
-            return (
-              <Card
-                key={service.slug}
-                hover
-                className="group flex flex-col p-7"
-                {...({
-                  'data-reveal': '',
-                  'data-reveal-delay': String((index % 3) * 80),
-                } as Record<string, string>)}
-              >
-                <div className="flex items-start justify-between">
-                  <span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-50 text-teal-600 transition-colors group-hover:bg-teal-700 group-hover:text-cream">
-                    <Icon size={23} />
-                  </span>
-                  {service.popular && <Badge tone="marigold">Popular</Badge>}
-                </div>
-                <h2 className="mt-5 text-[1.25rem] leading-snug">
-                  {service.name}
-                </h2>
-                <p className="mt-2.5 flex-1 text-[.95rem] leading-relaxed text-ink-soft">
-                  {service.blurb}
-                </p>
-                <div className="mt-6 flex items-center justify-between border-t border-sand pt-4 text-[.85rem]">
-                  <span className="font-bold text-teal-700">
-                    {service.from === 0
-                      ? 'Included on every plan'
-                      : `from ${inr(service.from)}`}
-                  </span>
-                  <span className="inline-flex items-center gap-1.5 text-ink-muted">
-                    <Clock size={14} /> {service.duration}
-                  </span>
-                </div>
-              </Card>
-            )
-          })}
-        </div>
-      </Section>
+      {ORDER.map((key, groupIndex) => {
+        const group = TASK_GROUPS[key]
+        const items = TASKS.filter((task) => task.group === key)
+        return (
+          <Section key={key} tone={groupIndex % 2 === 0 ? 'cream' : 'white'}>
+            <SectionHead
+              eyebrow={`Case ${groupIndex + 1}`}
+              title={group.label}
+              body={group.line}
+            />
+            <div className="mt-11 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+              {items.map((task, index) => {
+                const Icon = lookupIcon(task.icon)
+                return (
+                  <Card
+                    key={task.slug}
+                    hover
+                    className="group flex flex-col p-7"
+                    {...({
+                      'data-reveal': '',
+                      'data-reveal-delay': String((index % 3) * 80),
+                    } as Record<string, string>)}
+                  >
+                    <div className="flex items-start justify-between">
+                      <span className="grid h-12 w-12 place-items-center rounded-2xl bg-teal-50 text-teal-600 transition-colors group-hover:bg-teal-700 group-hover:text-cream">
+                        <Icon size={23} />
+                      </span>
+                      {task.popular && <Badge tone="marigold">Common</Badge>}
+                    </div>
+                    <h2 className="mt-5 text-[1.25rem] leading-snug">
+                      {task.name}
+                    </h2>
+                    <p className="mt-2.5 flex-1 text-[.95rem] leading-relaxed text-ink-soft">
+                      {task.blurb}
+                    </p>
+                    <div className="mt-6 flex items-center justify-between border-t border-sand pt-4 text-[.85rem]">
+                      <span className="font-bold text-teal-700">
+                        {task.low === 0
+                          ? 'No charge'
+                          : `${inr(task.low)}–${inr(task.high)}`}
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-ink-muted">
+                        <Clock size={14} /> {task.duration}
+                      </span>
+                    </div>
+                  </Card>
+                )
+              })}
+            </div>
+          </Section>
+        )
+      })}
 
       <Section tone="deep">
         <SectionHead
-          eyebrow="What we do not do"
-          title="The boundary, stated plainly"
-          body="A care platform that is vague about its limits is a liability. Here is exactly where ours ends."
+          eyebrow="The boundary"
+          title="What you should not post here"
+          body="A marketplace that is vague about its limits is a liability — for the family, for the helper, and for the elderly person in the middle. Here is exactly where ours ends."
           align="center"
         />
         <div className="mx-auto mt-12 grid max-w-4xl gap-4 sm:grid-cols-2">
           {[
             [
-              'We do not provide clinical care',
-              'No injections, no wound dressing, no medication administered by a partner. Where nursing is needed we place a qualified nurse and supervise the engagement — we do not improvise it.',
+              'Anything clinical',
+              'No injections, no dressing wounds, no giving medication, no medical opinions. A helper can collect medicines and sit with your parent at the hospital. They are not a nurse, and we do not pretend otherwise.',
             ],
             [
-              'We do not give medical advice',
-              'Partners record what the doctor said. They do not interpret it, and they never suggest a change to a prescription.',
+              'Live-in or full-time care',
+              'Tasks here are bounded — a few hours, one job, one person. If your parent needs daily attendance or nursing, this is the wrong tool and you should hire properly for it.',
             ],
             [
-              'We do not replace emergency services',
-              'SOS gets a trained person to the door and an ambulance called faster than a family abroad could manage. It is a bridge to 112, not a substitute for it.',
+              'Anything unsafe or unlawful',
+              'Work needing a licence the helper does not hold, heavy construction without proper equipment, or anything that puts either person at risk. Helpers can decline any task without a reason and without penalty.',
             ],
             [
-              'We do not handle money without approval',
-              'Purchases run through the care wallet with itemised receipts. Cash is only ever handled on a family’s explicit instruction, and it is logged.',
+              'Emergency medical response',
+              'The alert gets a person to the door and stops you phoning relatives from another country. For a medical emergency, call 112 first — nothing in our process should ever delay an ambulance.',
             ],
           ].map(([title, body], index) => (
             <Card
@@ -97,7 +110,8 @@ export default function ServicesPage() {
                 'data-reveal-delay': String(index * 70),
               } as Record<string, string>)}
             >
-              <h3 className="text-[1.1rem]">{title}</h3>
+              <TriangleAlert size={20} className="text-marigold-500" />
+              <h3 className="mt-3 text-[1.1rem]">{title}</h3>
               <p className="mt-2 text-[.93rem] leading-relaxed text-ink-soft">
                 {body}
               </p>

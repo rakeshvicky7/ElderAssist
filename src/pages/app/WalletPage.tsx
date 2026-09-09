@@ -75,7 +75,7 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
 
     return {
       gross,
-      partnerShare: gross * 0.68,
+      helperShare: gross,
       balance: topped - charged,
       visits: completed.length,
       pending: tasks.filter((task) =>
@@ -112,19 +112,19 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
       <>
         <PageTitle
           title="Earnings"
-          subtitle="You keep 68% of every completed visit. Payouts are made weekly, every Tuesday, to your registered bank account."
+          subtitle="You receive the full amount the family posted for each task. Materials you buy are reimbursed on top, against the bill you attach."
         />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <StatTile
             label="Total earned"
-            value={inr(totals.partnerShare)}
+            value={inr(totals.helperShare)}
             icon={Wallet}
             tone="teal"
-            note="Completed visits, all time"
+            note="Completed tasks, all time"
           />
           <StatTile
-            label="Visits completed"
+            label="Tasks completed"
             value={totals.visits}
             icon={Receipt}
             tone="success"
@@ -137,10 +137,10 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
             note="Not yet payable"
           />
           <StatTile
-            label="Average per visit"
+            label="Average per task"
             value={
               totals.visits
-                ? inr(totals.partnerShare / totals.visits)
+                ? inr(totals.helperShare / totals.visits)
                 : inr(0)
             }
             icon={Landmark}
@@ -149,14 +149,14 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
         </div>
 
         <Card className="mt-5 p-7">
-          <h2 className="text-[1.3rem]">Completed visits</h2>
+          <h2 className="text-[1.3rem]">Completed tasks</h2>
           {totals.visits === 0 ? (
             <div className="mt-5">
               <EmptyState
                 icon={Wallet}
                 title="No earnings yet"
-                body="Accept and complete your first visit and it will appear here, with the exact amount payable."
-                actionLabel="Find work"
+                body="Accept and complete your first task and it will appear here, with the exact amount payable."
+                actionLabel="Available tasks"
                 actionTo="/app/available"
               />
             </div>
@@ -178,7 +178,7 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
                     <div className="text-right">
                       <p className="font-display text-[1.2rem] font-600 text-teal-700">
                         {inr(
-                          parseBudget(task.final_amount ?? task.budget) * 0.68
+                          parseBudget(task.final_amount ?? task.budget)
                         )}
                       </p>
                       <p className="text-[.76rem] text-ink-muted">
@@ -197,8 +197,8 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
   return (
     <>
       <PageTitle
-        title="Care wallet"
-        subtitle="Pre-load a balance so a partner can buy medicines or pay a bill without waiting for you to wake up in another time zone."
+        title="Payments"
+        subtitle="What you have posted, what has been settled, and a balance you can pre-load so a helper never has to wait for you to wake up in another time zone."
         action={
           <Button onClick={() => setOpen(true)}>
             <Plus size={17} /> Add money
@@ -227,14 +227,14 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
           tone="teal"
         />
         <StatTile
-          label="Spent on care"
+          label="Spent on tasks"
           value={inr(totals.gross)}
           icon={Receipt}
           tone="violet"
-          note="Completed visits"
+          note="Completed tasks"
         />
         <StatTile
-          label="Visits completed"
+          label="Tasks completed"
           value={totals.visits}
           icon={ArrowDownLeft}
           tone="success"
@@ -244,7 +244,7 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
           value={totals.pending}
           icon={ArrowUpRight}
           tone="marigold"
-          note="Visits under way"
+          note="Tasks under way"
         />
       </div>
 
@@ -256,7 +256,7 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
               <EmptyState
                 icon={Wallet}
                 title="No transactions yet"
-                body="Top up your wallet so partners can make small purchases on your behalf without waiting for approval."
+                body="Top up your wallet so helpers can make small purchases on your behalf without waiting for approval."
                 actionLabel="Add money"
                 onAction={() => setOpen(true)}
               />
@@ -313,7 +313,7 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
             {[
               'Cards issued anywhere, UPI, and Indian net banking',
               'Charged in your local currency at the day’s rate, with no markup',
-              'All settlement to partners happens in India',
+              'All settlement to helpers happens in India',
               'Unused balance refundable to source within seven working days',
             ].map((item) => (
               <li key={item} className="flex gap-2.5">
@@ -337,8 +337,8 @@ export default function WalletPage({ mode }: { mode: 'family' | 'helper' }) {
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="Add money to your care wallet"
-        description="A balance means a partner can buy medicines immediately, without a call to you at 3 a.m."
+        title="Add money to your balance"
+        description="A balance means a helper can buy medicines immediately, without a call to you at 3 a.m."
       >
         <div className="grid grid-cols-2 gap-3">
           {topUps.map((value) => (
